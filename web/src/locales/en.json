@@ -821,8 +821,13 @@
   },
   "weather": {
     "title": "Weather",
-    "highLow": "High {{high}} · Low {{low}}",
     "rainChance": "{{chance}}% chance of rain",
+    "rainShort": "{{chance}}% rain",
+    "rainAmount": "{{mm}} mm expected",
+    "low": "Low {{low}}",
+    "high": "High {{high}}",
+    "range": "Today's temperature range",
+    "tipLabel": "Weather tip",
     "source": "Weather: {{source}}",
     "condition": {
       "CLEAR": "Clear",

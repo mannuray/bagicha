@@ -66,7 +66,7 @@ describe('dashboard', () => {
     expect(points).toHaveTextContent(/sow peas and another row of greens/i);
     expect(points).toHaveTextContent(/mulch beds/i);
     expect(calls.weather).toBe(1);
-    expect(screen.getByRole('region', { name: /weather/i })).toHaveTextContent(/25° · clear/i);
+    expect(screen.getByRole('region', { name: /weather/i })).toHaveTextContent(/25°\s*clear/i);
     expect(screen.getAllByText(/^this week$/i)).toHaveLength(1);
   });
 

@@ -1,1 +1,1 @@
-export { WeatherCard } from './WeatherCard';
+export { WeatherHero, WeatherTip } from './WeatherHero';

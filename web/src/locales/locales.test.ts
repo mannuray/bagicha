@@ -19,6 +19,12 @@ const HINDI_PENDING_REVIEW: string[] = [
   'tasks.done',
   'appUpdate.',
   'profile.screensVersion',
+  'weather.rainShort',
+  'weather.rainAmount',
+  'weather.low',
+  'weather.high',
+  'weather.range',
+  'weather.tipLabel',
 ];
 
 type Tree = { [key: string]: string | Tree };

@@ -809,7 +809,6 @@
   },
   "weather": {
     "title": "मौसम",
-    "highLow": "अधिकतम {{high}} · न्यूनतम {{low}}",
     "rainChance": "बारिश की संभावना {{chance}}%",
     "source": "मौसम: {{source}}",
     "condition": {
