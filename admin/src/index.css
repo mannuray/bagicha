@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+@import '@fontsource/noto-serif/400.css';
+@import '@fontsource/noto-serif/700.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/700.css';
+@import 'material-symbols/outlined.css' layer(base);
+@import './styles/theme.css';
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+body {
+  @apply bg-surface text-on-surface font-body antialiased;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+  }
+}
