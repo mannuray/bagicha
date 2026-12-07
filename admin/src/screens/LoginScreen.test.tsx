@@ -50,6 +50,14 @@ describe('sign-in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is not right');
   });
 
+  it('does not call a wrong password an ended session', async () => {
+    server.use(http.post(`${API}/admin/auth/login`, () => fail(401, 'ADMIN_LOGIN_FAILED')));
+    const { session } = renderApp('/login', signedOut());
+    await submit();
+    await screen.findByRole('alert');
+    expect(session.get().expired).toBe(false);
+  });
+
   it('says to wait after too many tries', async () => {
     server.use(http.post(`${API}/admin/auth/login`, () => fail(429, 'RATE_LIMITED')));
     renderApp('/login', signedOut());

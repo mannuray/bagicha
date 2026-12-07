@@ -62,4 +62,11 @@ describe('dashboard', () => {
     expect(within(nav).getByRole('link', { name: /Gardeners/ })).toHaveAttribute('href', '/users');
     expect(within(nav).getByRole('link', { name: /Audit log/ })).toHaveAttribute('href', '/audit');
   });
+
+  it('sends the admin to sign-in when the session runs out mid-visit', async () => {
+    server.use(http.get(`${API}/admin/dashboard`, () => fail(401, 'UNAUTHORIZED')));
+    renderApp('/');
+    expect(await screen.findByText('Your admin session ended. Sign in again.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Budtale admin' })).toBeInTheDocument();
+  });
 });

@@ -62,7 +62,8 @@ export function createApiClient({
     } catch {
       throw new ApiError(0, 'NETWORK_ERROR', 'Could not reach the server');
     }
-    if (response.status === 401) session.expire();
+    // Only a rejected token ends the session; a failed sign-in (no token sent) is just a wrong password.
+    if (response.status === 401 && token) session.expire();
     if (response.status === 204) return { data: undefined, pagination: undefined };
     const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {
