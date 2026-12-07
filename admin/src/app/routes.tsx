@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router';
 import { AuditScreen } from '../screens/AuditScreen';
 import { CatalogueScreen } from '../screens/plants/CatalogueScreen';
+import { EntryScreen } from '../screens/plants/EntryScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { UserDetailScreen } from '../screens/UserDetailScreen';
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route path="users/:userId" element={<UserDetailScreen />} />
         <Route path="audit" element={<AuditScreen />} />
         <Route path="plants" element={<CatalogueScreen />} />
+        <Route path="plants/:kind/:key" element={<EntryScreen />} />
       </Route>
     </Routes>
   );
