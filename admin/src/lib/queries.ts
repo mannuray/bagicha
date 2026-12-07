@@ -5,4 +5,9 @@ export const queryKeys = {
   usersPage: (q: string, page: number) => ['admin', 'users', q, page] as const,
   user: (id: string) => ['admin', 'user', id] as const,
   audit: (action: string, page: number) => ['admin', 'audit', action, page] as const,
+  catalogue: ['admin', 'catalogue'] as const,
+  catalogueList: (kind: string, q: string, status: string, page: number) =>
+    ['admin', 'catalogue', kind, q, status, page] as const,
+  catalogueEntry: (kind: string, key: string) => ['admin', 'catalogue', kind, 'entry', key] as const,
+  plantsOverview: (district: string) => ['admin', 'plants', district] as const,
 };

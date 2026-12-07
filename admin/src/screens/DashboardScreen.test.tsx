@@ -57,10 +57,11 @@ describe('dashboard', () => {
   it('links to every section', async () => {
     server.use(http.get(`${API}/admin/dashboard`, () => ok(DASHBOARD)));
     renderApp('/');
-    const nav = await screen.findByRole('navigation');
+    const nav = await screen.findByRole('navigation', { name: 'Sections' });
     expect(within(nav).getByRole('link', { name: /Dashboard/ })).toHaveAttribute('href', '/');
     expect(within(nav).getByRole('link', { name: /Gardeners/ })).toHaveAttribute('href', '/users');
     expect(within(nav).getByRole('link', { name: /Audit log/ })).toHaveAttribute('href', '/audit');
+    expect(within(nav).getByRole('link', { name: /Plants/ })).toHaveAttribute('href', '/plants');
   });
 
   it('sends the admin to sign-in when the session runs out mid-visit', async () => {

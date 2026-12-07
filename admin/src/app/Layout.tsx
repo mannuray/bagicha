@@ -6,6 +6,7 @@ import { Button, Icon, cx } from '../ui';
 const SECTIONS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/users', label: 'Gardeners', icon: 'group', end: false },
+  { to: '/plants', label: 'Plants', icon: 'potted_plant', end: false },
   { to: '/audit', label: 'Audit log', icon: 'history', end: false },
 ];
 
@@ -20,7 +21,7 @@ export function Layout() {
           <img src={icon} width={36} height={36} alt="" />
           <span className="font-headline text-lg font-bold">Budtale admin</span>
         </div>
-        <nav className="flex gap-1 md:flex-col">
+        <nav aria-label="Sections" className="flex gap-1 md:flex-col">
           {SECTIONS.map((s) => (
             <NavLink
               key={s.to}

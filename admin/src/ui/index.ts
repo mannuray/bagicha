@@ -6,3 +6,4 @@ export { Icon } from './Icon';
 export { Pager } from './Pager';
 export { TextField } from './TextField';
 export { SelectField } from './SelectField';
+export { StatusBadge } from './StatusBadge';
