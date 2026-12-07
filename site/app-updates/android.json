@@ -1,19 +1,14 @@
 {
   "min_native": 3,
   "bundle": {
-    "version": 4,
+    "version": 5,
     "min_native": 3,
     "force": false,
     "files": [
       {
         "file_name": "apple-touch-icon.png",
-        "file_hash": "ec7c77636f8be9f3fe920a9ea785b98fb197ae27eba7fc19c0300fce57437729",
-        "download_url": "https://budtale.vercel.app/app-updates/files/ec7c77636f8be9f3fe920a9ea785b98fb197ae27eba7fc19c0300fce57437729"
-      },
-      {
-        "file_name": "assets/add-tree-sapling-CIYW2M12.jpg",
-        "file_hash": "1ed0e9bffb7db7275fe9305e6089e7612628c8efee1db72694a345ebfd41873a",
-        "download_url": "https://budtale.vercel.app/app-updates/files/1ed0e9bffb7db7275fe9305e6089e7612628c8efee1db72694a345ebfd41873a"
+        "file_hash": "320a783c6abfd62537d299833a4b7040a06c7c916e66f2259ba4a472a7193340",
+        "download_url": "https://budtale.vercel.app/app-updates/files/320a783c6abfd62537d299833a4b7040a06c7c916e66f2259ba4a472a7193340"
       },
       {
         "file_name": "assets/amaranth-D0QlsfiE.jpg",
@@ -64,6 +59,11 @@
         "file_name": "assets/brinjal-Dv6RJrQ5.jpg",
         "file_hash": "186dc8bdf9099f7b876aa1f3ba6c35e425384dec21eea524daaf30786b883c64",
         "download_url": "https://budtale.vercel.app/app-updates/files/186dc8bdf9099f7b876aa1f3ba6c35e425384dec21eea524daaf30786b883c64"
+      },
+      {
+        "file_name": "assets/budtale-icon-D-2qbHjp.webp",
+        "file_hash": "6d12f4b266007f27c8db449a770aa2dc20752c0dfcd4f6212c97d3d49467dee1",
+        "download_url": "https://budtale.vercel.app/app-updates/files/6d12f4b266007f27c8db449a770aa2dc20752c0dfcd4f6212c97d3d49467dee1"
       },
       {
         "file_name": "assets/cabbage-CnaTwvTa.jpg",
@@ -181,14 +181,14 @@
         "download_url": "https://budtale.vercel.app/app-updates/files/3d473cc56596be00ab13a301627fe47e267bf259cc2d13460e15bcbffa6afb19"
       },
       {
-        "file_name": "assets/index-CuRllN-E.js",
-        "file_hash": "13cf57818e4f30b9c4dccc0b32457de5b7bc8cb055aea90fafeebc671b3bd87f",
-        "download_url": "https://budtale.vercel.app/app-updates/files/13cf57818e4f30b9c4dccc0b32457de5b7bc8cb055aea90fafeebc671b3bd87f"
+        "file_name": "assets/index-6tlNAIUp.css",
+        "file_hash": "1374154904a844612685d630c64745d6deb423c97dfa1b9dd248ae3221b6f654",
+        "download_url": "https://budtale.vercel.app/app-updates/files/1374154904a844612685d630c64745d6deb423c97dfa1b9dd248ae3221b6f654"
       },
       {
-        "file_name": "assets/index-DvLD2nyZ.css",
-        "file_hash": "59e04733616bfc3ed3f9b91ac78c98054fe91c73fd21a7e65f2290c5fe50a018",
-        "download_url": "https://budtale.vercel.app/app-updates/files/59e04733616bfc3ed3f9b91ac78c98054fe91c73fd21a7e65f2290c5fe50a018"
+        "file_name": "assets/index-C04aBTsl.js",
+        "file_hash": "e28ceed5d0b956ca6305b0052415a4303c2a50f762624a547bec3110402eb546",
+        "download_url": "https://budtale.vercel.app/app-updates/files/e28ceed5d0b956ca6305b0052415a4303c2a50f762624a547bec3110402eb546"
       },
       {
         "file_name": "assets/khesari-_AB4Ssge.jpg",
@@ -666,24 +666,24 @@
         "download_url": "https://budtale.vercel.app/app-updates/files/9b8ff775d43603b1e00164c13411bfe8112723a80c945994f844dfa4e9a6fcdf"
       },
       {
-        "file_name": "assets/web-CA44dA0x.js",
-        "file_hash": "66ef99664faa5bde4fe13d069af6db431796b5e91bd1cf98d857dcc183a43205",
-        "download_url": "https://budtale.vercel.app/app-updates/files/66ef99664faa5bde4fe13d069af6db431796b5e91bd1cf98d857dcc183a43205"
+        "file_name": "assets/web-A8ocizth.js",
+        "file_hash": "90e9bc11f4cd986693088bdb0fe23ffeed43892771f2ed9308fa38b07f95941d",
+        "download_url": "https://budtale.vercel.app/app-updates/files/90e9bc11f4cd986693088bdb0fe23ffeed43892771f2ed9308fa38b07f95941d"
       },
       {
-        "file_name": "assets/web-CLo2QTi1.js",
-        "file_hash": "86edee6f1d862ab12aa7468a656e3fd86def61ddd11d48973be72e4a76d87b46",
-        "download_url": "https://budtale.vercel.app/app-updates/files/86edee6f1d862ab12aa7468a656e3fd86def61ddd11d48973be72e4a76d87b46"
+        "file_name": "assets/web-C6fo62To.js",
+        "file_hash": "9cedb0961c8b10d11ee461b06ee6cfa7866bdb8446c03b3b277865706cc8a1d6",
+        "download_url": "https://budtale.vercel.app/app-updates/files/9cedb0961c8b10d11ee461b06ee6cfa7866bdb8446c03b3b277865706cc8a1d6"
       },
       {
-        "file_name": "assets/web-D7XrQhv_.js",
-        "file_hash": "381b5bccf505323c2a53c2b0cfe5f7946dfd1823bff2a54534314b6810661254",
-        "download_url": "https://budtale.vercel.app/app-updates/files/381b5bccf505323c2a53c2b0cfe5f7946dfd1823bff2a54534314b6810661254"
+        "file_name": "assets/web-CgpDmu9c.js",
+        "file_hash": "b841ee7c531b1b93d8f05065c65b650a96867f30b505d6468eb6cc2592637b48",
+        "download_url": "https://budtale.vercel.app/app-updates/files/b841ee7c531b1b93d8f05065c65b650a96867f30b505d6468eb6cc2592637b48"
       },
       {
-        "file_name": "assets/web-DjS7ld9s.js",
-        "file_hash": "adadad2042c1ab84a4102395c7190a948022d0dc1e40c665efa421c550360eac",
-        "download_url": "https://budtale.vercel.app/app-updates/files/adadad2042c1ab84a4102395c7190a948022d0dc1e40c665efa421c550360eac"
+        "file_name": "assets/web-DFK1uLU_.js",
+        "file_hash": "ad4def412621a3d5bca4f77a3e7063cffc903f5fe8c059157fe326a763482dd3",
+        "download_url": "https://budtale.vercel.app/app-updates/files/ad4def412621a3d5bca4f77a3e7063cffc903f5fe8c059157fe326a763482dd3"
       },
       {
         "file_name": "assets/zinnia-D_T54I1v.jpg",
@@ -691,14 +691,19 @@
         "download_url": "https://budtale.vercel.app/app-updates/files/2f108967ffab4ea9f9cd1a42b83388073da7e81f97ac8f8bc8f279c047934be2"
       },
       {
-        "file_name": "favicon.svg",
-        "file_hash": "92173fec53fd28a20298d87c47c26aed9eb54d21236f8602f336d945aea2337a",
-        "download_url": "https://budtale.vercel.app/app-updates/files/92173fec53fd28a20298d87c47c26aed9eb54d21236f8602f336d945aea2337a"
+        "file_name": "favicon-192.png",
+        "file_hash": "ddb4339174b0c84b6982d4ba14fe3111c75eba4b6ac008ba2472730da616e837",
+        "download_url": "https://budtale.vercel.app/app-updates/files/ddb4339174b0c84b6982d4ba14fe3111c75eba4b6ac008ba2472730da616e837"
+      },
+      {
+        "file_name": "favicon-32.png",
+        "file_hash": "e455d345d70c0dca6ea5c08001453a8cfeebe62cf656acbfd49b8149d3fc4885",
+        "download_url": "https://budtale.vercel.app/app-updates/files/e455d345d70c0dca6ea5c08001453a8cfeebe62cf656acbfd49b8149d3fc4885"
       },
       {
         "file_name": "index.html",
-        "file_hash": "ec8eb7d1d02621d886f6a0f5bc01f05d5398892b759f65b01ca49d8f47504d78",
-        "download_url": "https://budtale.vercel.app/app-updates/files/ec8eb7d1d02621d886f6a0f5bc01f05d5398892b759f65b01ca49d8f47504d78"
+        "file_hash": "45d64d270a6ba9ec56453a878a7b49ef4f8635e7745845e76e5e778bc5221938",
+        "download_url": "https://budtale.vercel.app/app-updates/files/45d64d270a6ba9ec56453a878a7b49ef4f8635e7745845e76e5e778bc5221938"
       }
     ]
   }
