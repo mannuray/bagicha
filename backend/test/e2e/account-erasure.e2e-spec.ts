@@ -240,9 +240,9 @@ describe('account erasure (day 30)', () => {
 
     await erasure.run();
 
-    expect(
-      (await prisma.plantChat.findMany()).map((c) => c.id),
-    ).toEqual([bobChat.id]);
+    expect((await prisma.plantChat.findMany()).map((c) => c.id)).toEqual([
+      bobChat.id,
+    ]);
     expect(await prisma.plantChatTurn.count()).toBe(1);
     expect(await prisma.plantChatProposal.count()).toBe(1);
   });
