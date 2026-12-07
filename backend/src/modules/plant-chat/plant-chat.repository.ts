@@ -89,6 +89,25 @@ export class PlantChatRepository {
     });
   }
 
+  /** A plant's chats, newest activity first, each with its opening message. */
+  listForPlant(userId: string, plantId: string, take: number) {
+    return this.prisma.plantChat.findMany({
+      where: { user_id: userId, plant_id: plantId },
+      orderBy: { updated_at: 'desc' },
+      take,
+      select: {
+        id: true,
+        updated_at: true,
+        turns: {
+          where: { role: PlantChatRole.USER },
+          orderBy: { created_at: 'asc' },
+          take: 1,
+          select: { text: true },
+        },
+      },
+    });
+  }
+
   /** Gardener messages sent since `since`, across all their chats. */
   countUserTurnsSince(userId: string, since: Date): Promise<number> {
     return this.prisma.plantChatTurn.count({

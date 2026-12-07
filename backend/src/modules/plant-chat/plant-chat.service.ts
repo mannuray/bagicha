@@ -20,6 +20,10 @@ import {
 } from './plant-chat.repository';
 import { toPlantChatView, type PlantChatView } from './plant-chat-view';
 
+/** How many past chats a plant page lists. */
+const CHAT_LIST_MAX = 20;
+/** The opening words shown for each past chat. */
+const FIRST_TEXT_MAX = 80;
 /** Signed photo links last an hour; the app refetches the chat to renew them. */
 const PHOTO_URL_SECONDS = 60 * 60;
 
@@ -109,6 +113,19 @@ export class PlantChatService {
       ),
     );
     return this.view(userId, chatId);
+  }
+
+  /** A plant's past chats; readable without access, so old chats never disappear. */
+  async list(userId: string, plantId: string) {
+    await this.plants.getOwnedOrThrow(userId, plantId);
+    const rows = await this.chats.listForPlant(userId, plantId, CHAT_LIST_MAX);
+    return {
+      items: rows.map((c) => ({
+        id: c.id,
+        first_text: (c.turns[0]?.text ?? '').slice(0, FIRST_TEXT_MAX),
+        updated_at: c.updated_at.toISOString(),
+      })),
+    };
   }
 
   /** The caller's chat, as the app shows it. */

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Param,
   ParseUUIDPipe,
   HttpCode,
@@ -25,6 +26,24 @@ export class PlantChatController {
     private readonly chats: PlantChatService,
     private readonly cards: PlantChatProposalsService,
   ) {}
+
+  /** A plant's past chats, newest first. */
+  @Get('plants/:plantId/chats')
+  list(
+    @Request() req: AuthedRequest,
+    @Param('plantId', ParseUUIDPipe) plantId: string,
+  ) {
+    return this.chats.list(req.user.id, plantId);
+  }
+
+  /** One chat with its turns and cards (read-only once the plant ended or access is gone). */
+  @Get('plant-chats/:chatId')
+  open(
+    @Request() req: AuthedRequest,
+    @Param('chatId', ParseUUIDPipe) chatId: string,
+  ) {
+    return this.chats.view(req.user.id, chatId);
+  }
 
   /** A gardener message about one plant; starts a chat when chat_id is omitted. */
   @Post('plants/:plantId/chats/messages')

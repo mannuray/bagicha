@@ -305,4 +305,74 @@ describe('plant chat', () => {
       expect(res.status).toBe(404);
     });
   });
+
+  describe('reading chats', () => {
+    const get = (path: string, who: User = user) =>
+      request(app.getHttpServer())
+        .get(`/api/v1${path}`)
+        .set('Authorization', `Bearer ${tokenFor(app, who)}`);
+
+    it('lists a plant’s chats newest first, with their first words', async () => {
+      const older = (await send({ text: 'Gum on the trunk' })).body.data;
+      const newer = (await send({ text: 'Leaves curling' })).body.data;
+      await prisma.plantChat.update({
+        where: { id: older.id },
+        data: { updated_at: new Date(Date.now() - 86_400_000) },
+      });
+
+      const res = await get(`/plants/${plantId}/chats`);
+      expect(res.status).toBe(200);
+      expect(res.body.data.items).toEqual([
+        {
+          id: newer.id,
+          first_text: 'Leaves curling',
+          updated_at: expect.any(String),
+        },
+        {
+          id: older.id,
+          first_text: 'Gum on the trunk',
+          updated_at: expect.any(String),
+        },
+      ]);
+    });
+
+    it('opens a chat with its turns and cards', async () => {
+      const chat = (await send({ text: 'remind me' })).body.data;
+      const res = await get(`/plant-chats/${chat.id}`);
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({
+        id: chat.id,
+        read_only: false,
+        turns: [{ role: 'user' }, { role: 'assistant' }],
+        proposals: [{ kind: 'REMINDER', status: 'PENDING' }],
+      });
+    });
+
+    it('another user’s chat or plant list is not found', async () => {
+      const chat = (await send({ text: 'hi' })).body.data;
+      const other = await seedUser(prisma);
+      expect((await get(`/plant-chats/${chat.id}`, other)).status).toBe(404);
+      expect((await get(`/plants/${plantId}/chats`, other)).status).toBe(404);
+    });
+
+    it('after the plant ends, the chat still opens, read-only', async () => {
+      const chat = (await send({ text: 'hi' })).body.data;
+      await prisma.plant.update({
+        where: { id: plantId },
+        data: { ended_at: new Date(), end_reason: 'UNKNOWN_CAUSE' },
+      });
+      const res = await get(`/plant-chats/${chat.id}`);
+      expect(res.status).toBe(200);
+      expect(res.body.data.read_only).toBe(true);
+    });
+
+    it('after access is removed, the chat still opens, read-only', async () => {
+      const chat = (await send({ text: 'hi' })).body.data;
+      process.env.PLANT_CHAT_ALLOWED_USERS = '';
+      const res = await get(`/plant-chats/${chat.id}`);
+      expect(res.status).toBe(200);
+      expect(res.body.data.read_only).toBe(true);
+      expect((await get(`/plants/${plantId}/chats`)).status).toBe(200);
+    });
+  });
 });
