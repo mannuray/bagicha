@@ -3,6 +3,8 @@ export { SplashScreen } from './SplashScreen';
 export { RequireAuth, RequireOnboarded } from './guards';
 export { createSessionStore, SessionProvider, useSession, useSessionStore } from './session';
 export type { SessionStore, SessionState } from './session';
+export { createSessionRefresher } from './session-refresh';
+export type { SessionRefresher } from './session-refresh';
 export { homeFor, isPremium, isProfileComplete, nextOnboardingStep, REGION_CLUSTERS, userSchema } from './schemas';
 export type { OnboardingStep } from './schemas';
 export type { RegionCluster, User } from './schemas';

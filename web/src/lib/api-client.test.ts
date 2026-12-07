@@ -48,6 +48,14 @@ describe('api client', () => {
     expect(lang).toBe('hi');
   });
 
+  it('tells onApiError about every error the server answers with, before the caller sees it', async () => {
+    server.use(http.post(`${API}/plants/p1/chats`, () => fail(403, 'PLANT_CHAT_NOT_ALLOWED')));
+    const onApiError = vi.fn();
+    const api = createApiClient({ baseUrl: API, tokens: memoryTokens(), onUnauthorized: vi.fn(), onApiError });
+    await expect(api.send('POST', '/plants/p1/chats', {}, z.unknown())).rejects.toMatchObject({ code: 'PLANT_CHAT_NOT_ALLOWED' });
+    expect(onApiError).toHaveBeenCalledWith(expect.objectContaining({ status: 403, code: 'PLANT_CHAT_NOT_ALLOWED' }));
+  });
+
   it('unwraps data from the success envelope', async () => {
     server.use(http.get(`${API}/ledger/plants/p1`, () => ok({ id: 'p1', name: 'Aam' })));
     await expect(client().api.get('/ledger/plants/p1', plant)).resolves.toEqual({

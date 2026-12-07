@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Patch,
@@ -22,6 +23,13 @@ export class UserController {
     private readonly userService: UserService,
     private readonly deletion: AccountDeletionService,
   ) {}
+
+  /** The signed-in user, fresh from the database (features an admin changed, for one). */
+  @Get('me')
+  @UseGuards(AuthGuard(JWT_ALLOW_PENDING))
+  me(@Request() req: AuthedRequest) {
+    return this.userService.me(req.user);
+  }
 
   /** The profile is one resource: PATCH user/profile. */
   @Patch('profile')

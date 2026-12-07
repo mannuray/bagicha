@@ -57,6 +57,8 @@ export interface ApiClientOptions {
   requestId?: () => string;
   /** The app's language, sent as Accept-Language so the API answers in it. */
   language?: () => string;
+  /** Hears every error envelope the server answers with (e.g. to refresh the session on a feature refusal). */
+  onApiError?: (err: ApiError) => void;
   /** The page origin a relative baseUrl resolves against (default: the current page's). */
   origin?: string;
 }
@@ -161,9 +163,12 @@ export function createApiClient(opts: ApiClientOptions): ApiClient {
 
     if (!response.ok) {
       const parsed = errorEnvelope.safeParse(body);
-      throw parsed.success
-        ? new ApiError(response.status, parsed.data.error.code, parsed.data.error.message, parsed.data.error.details)
-        : new ApiError(response.status, response.status === 401 ? 'UNAUTHORIZED' : 'BAD_RESPONSE', response.statusText);
+      if (!parsed.success) {
+        throw new ApiError(response.status, response.status === 401 ? 'UNAUTHORIZED' : 'BAD_RESPONSE', response.statusText);
+      }
+      const err = new ApiError(response.status, parsed.data.error.code, parsed.data.error.message, parsed.data.error.details);
+      opts.onApiError?.(err);
+      throw err;
     }
 
     const parsed = successEnvelope.safeParse(body);

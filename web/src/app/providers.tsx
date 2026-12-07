@@ -2,13 +2,14 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BrowserRouter } from 'react-router';
 import { z } from 'zod';
-import { createSessionStore, SessionProvider } from '../features/auth';
+import { createSessionRefresher, createSessionStore, SessionProvider, userSchema } from '../features/auth';
 import { createApiClient } from '../lib/api-client';
 import { ApiProvider } from '../lib/api';
 import { createQueryClient } from '../lib/query-client';
 import { clearOnUserChange, createSessionOnce, SessionOnceProvider } from '../lib/session-once';
 import { localKeyValueStore, StorageProvider } from '../lib/storage';
 import { localTokenStore } from '../lib/token-store';
+import { onForeground } from './foreground';
 import { ServerWakeBanner } from './server-wake';
 import { createServerWake } from './server-wake-store';
 import { APP_TABS } from './nav-tabs';
@@ -35,9 +36,20 @@ export function AppProviders({ children }: { children: ReactNode }) {
       onSlow: wake.set,
       report: reportError,
       language: () => i18n.language,
+      // Refused plant chat: access was taken away, so the saved user is out of date.
+      onApiError: (err) => {
+        if (err.code === 'PLANT_CHAT_NOT_ALLOWED') void refresher.refresh({ force: true });
+      },
     });
-    return { session, queryClient, api, wake, once };
+    const refresher = createSessionRefresher({ session, loadUser: () => api.get('/user/me', userSchema) });
+    return { session, queryClient, api, wake, once, refresher };
   });
+
+  // Pick up changes made elsewhere (an admin turning plant chat on) on open and on return.
+  useEffect(() => {
+    void services.refresher.refresh({ force: true });
+    return onForeground(() => void services.refresher.refresh());
+  }, [services]);
 
   // Wake the server (asleep on the free Render plan) while the splash and login show.
   useEffect(() => {

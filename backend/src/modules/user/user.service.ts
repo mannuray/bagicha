@@ -1,3 +1,4 @@
+import type { User } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { ValidationError } from '../../common/errors';
 import { parseMediaKey } from '../media';
@@ -12,6 +13,11 @@ export class UserService {
     private readonly users: UserRepository,
     private readonly views: UserViews,
   ) {}
+
+  /** The signed-in user as the app sees them; the app reloads it to pick up changes made elsewhere. */
+  me(user: User): UserView {
+    return this.views.of(user);
+  }
 
   async updateProfile(
     userId: string,
