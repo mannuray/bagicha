@@ -1,0 +1,169 @@
+import { INestApplication } from '@nestjs/common';
+import { PrismaClient, User } from '@prisma/client';
+import request from 'supertest';
+import { PrismaService } from '../../src/prisma/prisma.service';
+import { createTestApp } from './app';
+import { withFakeAi } from './fakes';
+import {
+  clearRateLimitKeys,
+  resetDb,
+  seedPlant,
+  seedUser,
+  tokenFor,
+} from './fixtures';
+
+const FILE = '3f2c9a1e-7b4d-4c2a-9e1f-0a1b2c3d4e5f.jpg';
+
+/** Plant chat: the AI suggests cards, the gardener decides (docs/superpowers/specs/2026-12-07-plant-chat-design.md). */
+describe('plant chat', () => {
+  let app: INestApplication;
+  let prisma: PrismaClient;
+  let user: User;
+  let plantId: string;
+
+  beforeAll(async () => {
+    app = await createTestApp(withFakeAi);
+    prisma = app.get(PrismaService);
+  });
+  beforeEach(async () => {
+    await resetDb(prisma);
+    await clearRateLimitKeys();
+    user = await seedUser(prisma);
+    plantId = (await seedPlant(prisma, user.id)).id;
+    process.env.PLANT_CHAT_ALLOWED_USERS = user.id;
+  });
+  afterAll(async () => {
+    delete process.env.PLANT_CHAT_ALLOWED_USERS;
+    await app.close();
+  });
+
+  const send = (body: object, who: User = user, plant = plantId) =>
+    request(app.getHttpServer())
+      .post(`/api/v1/plants/${plant}/chats/messages`)
+      .set('Authorization', `Bearer ${tokenFor(app, who)}`)
+      .send(body);
+
+  describe('sending a message', () => {
+    it('starts a chat and stores both turns', async () => {
+      const res = await send({ text: 'Gum is oozing from the trunk' });
+
+      expect(res.status).toBe(201);
+      const chat = res.body.data;
+      expect(chat).toMatchObject({ plant_id: plantId, read_only: false });
+      expect(
+        chat.turns.map((t: { role: string; text: string }) => [t.role, t.text]),
+      ).toEqual([
+        ['user', 'Gum is oozing from the trunk'],
+        ['assistant', 'Fake plant-chat reply.'],
+      ]);
+      expect(chat.proposals).toEqual([]);
+    });
+
+    it('continues the same chat when its id is sent', async () => {
+      const first = (await send({ text: 'Gum on the trunk' })).body.data;
+      const res = await send({ chat_id: first.id, text: 'Scraped it' });
+      expect(res.body.data.id).toBe(first.id);
+      expect(res.body.data.turns).toHaveLength(4);
+    });
+
+    it('a reminder request comes back as a pending card', async () => {
+      const res = await send({ text: 'please remind me to check it' });
+      expect(res.body.data.proposals).toEqual([
+        expect.objectContaining({
+          kind: 'REMINDER',
+          status: 'PENDING',
+          payload: expect.objectContaining({
+            title: 'Check the wound',
+            type: 'INSPECT',
+          }),
+        }),
+      ]);
+      expect(await prisma.task.count()).toBe(0);
+    });
+
+    it('drops invalid proposals and keeps the reply', async () => {
+      const res = await send({ text: 'badtool' });
+      expect(res.status).toBe(201);
+      expect(res.body.data.turns).toHaveLength(2);
+      expect(res.body.data.proposals).toEqual([]);
+    });
+
+    it('a failed reply saves nothing and does not count', async () => {
+      const res = await send({ text: 'this will fail' });
+      expect(res.status).toBe(502);
+      expect(res.body.error.code).toBe('AI_PROVIDER_ERROR');
+      expect(await prisma.plantChatTurn.count()).toBe(0);
+      expect(await prisma.plantChat.count()).toBe(0);
+    });
+
+    it('rejects a photo key that is not the caller’s chat upload', async () => {
+      const other = await seedUser(prisma);
+      for (const key of [
+        `chat/${other.id}/${FILE}`,
+        `journal/${user.id}/${FILE}`,
+      ]) {
+        const res = await send({ text: 'look', photo_keys: [key] });
+        expect(res.status).toBe(404);
+        expect(res.body.error.code).toBe('MEDIA_NOT_FOUND');
+      }
+      expect(await prisma.plantChatTurn.count()).toBe(0);
+    });
+
+    it('refuses more than 3 photos and an empty message', async () => {
+      const keys = [1, 2, 3, 4].map(() => `chat/${user.id}/${FILE}`);
+      expect((await send({ text: 'x', photo_keys: keys })).status).toBe(422);
+      const empty = await send({ text: '  ' });
+      expect(empty.status).toBe(422);
+      expect(empty.body.error.code).toBe('PLANT_CHAT_EMPTY');
+    });
+
+    it('the 41st message of the India day is refused with PLANT_CHAT_DAILY_LIMIT', async () => {
+      const chat = await prisma.plantChat.create({
+        data: { user_id: user.id, plant_id: plantId },
+      });
+      await prisma.plantChatTurn.createMany({
+        data: Array.from({ length: 40 }, () => ({
+          chat_id: chat.id,
+          role: 'USER' as const,
+          text: 'q',
+        })),
+      });
+      const res = await send({ text: 'one more' });
+      expect(res.status).toBe(429);
+      expect(res.body.error.code).toBe('PLANT_CHAT_DAILY_LIMIT');
+    });
+
+    it('a user not on the allow-list gets PLANT_CHAT_NOT_ALLOWED', async () => {
+      process.env.PLANT_CHAT_ALLOWED_USERS = 'someone-else';
+      const res = await send({ text: 'hello' });
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('PLANT_CHAT_NOT_ALLOWED');
+    });
+
+    it('ended plant is read-only', async () => {
+      await prisma.plant.update({
+        where: { id: plantId },
+        data: { ended_at: new Date(), end_reason: 'UNKNOWN_CAUSE' },
+      });
+      const res = await send({ text: 'hello' });
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('PLANT_ENDED');
+    });
+
+    it('another user’s plant or chat is not found', async () => {
+      const other = await seedUser(prisma);
+      process.env.PLANT_CHAT_ALLOWED_USERS = `${user.id},${other.id}`;
+      const mine = (await send({ text: 'hi' })).body.data;
+
+      expect((await send({ text: 'hi' }, other)).status).toBe(404);
+      const otherPlant = (await seedPlant(prisma, other.id)).id;
+      const res = await send(
+        { chat_id: mine.id, text: 'hi' },
+        other,
+        otherPlant,
+      );
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe('PLANT_CHAT_NOT_FOUND');
+    });
+  });
+});

@@ -136,6 +136,32 @@ export class MediaService implements OnModuleInit {
     };
   }
 
+  /**
+   * The bytes of the caller's own upload of one kind, ready for the AI.
+   * Anything else (another owner, another kind, a malformed key) is 404.
+   */
+  async readOwnImage(
+    key: string,
+    ownerId: string,
+    kind: MediaKind,
+  ): Promise<{ data: string; mimeType: string }> {
+    const parsed = parseMediaKey(key);
+    if (!parsed || parsed.kind !== kind || parsed.ownerId !== ownerId) {
+      throw new NotFoundError('MEDIA_NOT_FOUND', 'Media not found');
+    }
+    const stream = await withSpan(
+      'minio.getObject',
+      { bucket: this.bucket },
+      () => this.client.getObject(this.bucket, key),
+    );
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(chunk as Buffer);
+    return {
+      data: Buffer.concat(chunks).toString('base64'),
+      mimeType: 'image/jpeg',
+    };
+  }
+
   /** Signs a download URL only if the caller may read the key; otherwise 404. */
   async getDownloadUrlFor(
     callerId: string,

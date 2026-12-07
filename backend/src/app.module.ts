@@ -20,6 +20,7 @@ import { DiagnosisModule } from './modules/diagnosis/diagnosis.module';
 import { MediaModule } from './modules/media/media.module';
 import { CommunityModule } from './modules/community/community.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { PlantChatModule } from './modules/plant-chat';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { PlantsModule } from './modules/plants/plants.module';
 import { UserModule } from './modules/user/user.module';
@@ -71,6 +72,7 @@ import { AuditModule } from './modules/audit';
     MediaModule,
     CommunityModule,
     ChatModule,
+    PlantChatModule,
     SubscriptionModule,
     PlantsModule,
     UserModule,
