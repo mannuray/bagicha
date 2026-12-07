@@ -20,6 +20,19 @@ export function istYear(date: Date): number {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** India has no daylight saving: always UTC+05:30. */
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+/** The instant the India calendar day containing `date` began. */
+export function istDayStart(date: Date): Date {
+  const shifted = date.getTime() + IST_OFFSET_MS;
+  return new Date(shifted - (shifted % DAY_MS) - IST_OFFSET_MS);
+}
+
+/** The next India midnight after `date`. */
+export function nextIstMidnight(date: Date): Date {
+  return new Date(istDayStart(date).getTime() + DAY_MS);
+}
 
 export function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * DAY_MS);

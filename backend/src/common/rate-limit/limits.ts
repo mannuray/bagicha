@@ -1,7 +1,13 @@
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
-export type RateLimitBucket = 'auth' | 'ai' | 'upload' | 'catalogue' | 'write';
+export type RateLimitBucket =
+  | 'auth'
+  | 'ai'
+  | 'chat'
+  | 'upload'
+  | 'catalogue'
+  | 'write';
 
 /**
  * Per-bucket limits (shared across every route in the bucket). Signed-in
@@ -18,6 +24,8 @@ export const RATE_LIMITS: Record<
   auth: { limit: 20, ttl: MINUTE },
   // Every AI provider call costs money.
   ai: { limit: 20, ttl: HOUR },
+  // Plant chat: a back-and-forth needs more than `ai` allows; the daily cap (40) is enforced separately.
+  chat: { limit: 60, ttl: HOUR },
   // Image processing (sharp) + storage.
   upload: { limit: 30, ttl: HOUR },
   // Public, unauthenticated catalogue used during onboarding.

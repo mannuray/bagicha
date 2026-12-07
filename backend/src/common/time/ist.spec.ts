@@ -1,5 +1,11 @@
 import { FixedClock, SystemClock } from './clock';
-import { addDays, istMonth, istYear } from './ist';
+import {
+  addDays,
+  istDayStart,
+  istMonth,
+  istYear,
+  nextIstMidnight,
+} from './ist';
 
 describe('IST helpers', () => {
   it('rolls into November at IST midnight, before UTC does', () => {
@@ -34,5 +40,22 @@ describe('Clock', () => {
     const before = Date.now();
     const now = new SystemClock().now().getTime();
     expect(now).toBeGreaterThanOrEqual(before);
+  });
+});
+
+describe('IST day bounds', () => {
+  it('starts the India day at 18:30 UTC the evening before', () => {
+    expect(istDayStart(new Date('2026-12-07T10:00:00Z')).toISOString()).toBe(
+      '2026-12-06T18:30:00.000Z',
+    );
+    expect(istDayStart(new Date('2026-12-07T19:00:00Z')).toISOString()).toBe(
+      '2026-12-07T18:30:00.000Z',
+    );
+  });
+
+  it('gives the next India midnight', () => {
+    expect(
+      nextIstMidnight(new Date('2026-12-07T10:00:00Z')).toISOString(),
+    ).toBe('2026-12-07T18:30:00.000Z');
   });
 });

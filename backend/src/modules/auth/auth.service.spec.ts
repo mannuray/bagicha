@@ -64,6 +64,7 @@ function build(
     avatars as never,
     jwt as never,
     audit as never,
+    { of: (u: unknown) => u } as never,
   );
   return { service, users, verifier, avatars, jwt, audit };
 }

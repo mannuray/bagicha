@@ -17,6 +17,7 @@ const USER_FIELDS = [
   'badge_level',
   'deletion_due_at',
   'district',
+  'features',
   'garden_types',
   'id',
   'language_pref',

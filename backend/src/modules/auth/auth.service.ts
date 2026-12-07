@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
 import { AuditAction, AuditService } from '../audit';
-import { toUserView, UserRepository, type UserView } from '../user';
+import { UserRepository, UserViews, type UserView } from '../user';
 import { GoogleAvatarImporter } from './google-avatar';
 import {
   GoogleTokenVerifier,
@@ -19,6 +19,7 @@ export class AuthService {
     private readonly avatars: GoogleAvatarImporter,
     private readonly jwtService: JwtService,
     private readonly audit: AuditService,
+    private readonly views: UserViews,
   ) {}
 
   /**
@@ -49,7 +50,7 @@ export class AuthService {
       sub: user.id,
       tv: user.token_version,
     });
-    return { access_token, user: toUserView(user) };
+    return { access_token, user: this.views.of(user) };
   }
 
   private async arrive(identity: GoogleIdentity): Promise<Arrival> {

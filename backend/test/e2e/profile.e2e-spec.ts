@@ -30,6 +30,24 @@ describe('profile region', () => {
       .set('Authorization', `Bearer ${tokenFor(app, user)}`)
       .send(body);
 
+  describe('features', () => {
+    afterEach(() => {
+      delete process.env.PLANT_CHAT_ALLOWED_USERS;
+    });
+
+    it('turns plant chat on for a user on the allow-list', async () => {
+      process.env.PLANT_CHAT_ALLOWED_USERS = `someone-else, ${user.id}`;
+      const res = await update({ district: 'Nagpur' });
+      expect(res.body.data.features).toEqual({ plant_chat: true });
+    });
+
+    it('keeps plant chat off for everyone else', async () => {
+      process.env.PLANT_CHAT_ALLOWED_USERS = 'someone-else';
+      const res = await update({ district: 'Nagpur' });
+      expect(res.body.data.features).toEqual({ plant_chat: false });
+    });
+  });
+
   it('stores the chosen region and district', async () => {
     const res = await update({
       region_cluster: 'SOUTH_DECCAN',

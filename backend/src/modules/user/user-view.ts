@@ -22,9 +22,20 @@ export interface UserView {
   /** Reminder times, minutes after midnight IST; null = that reminder is off. */
   reminder_morning_min: number | null;
   reminder_evening_min: number | null;
+  /** What this server turns on for this user (plant chat is allow-listed for now). */
+  features: UserFeatures;
 }
 
-export function toUserView(user: User): UserView {
+export interface UserFeatures {
+  plant_chat: boolean;
+}
+
+const NO_FEATURES: UserFeatures = { plant_chat: false };
+
+export function toUserView(
+  user: User,
+  features: UserFeatures = NO_FEATURES,
+): UserView {
   return {
     id: user.id,
     email: user.email,
@@ -40,5 +51,6 @@ export function toUserView(user: User): UserView {
     deletion_due_at: user.deletion_due_at,
     reminder_morning_min: user.reminder_morning_min,
     reminder_evening_min: user.reminder_evening_min,
+    features,
   };
 }

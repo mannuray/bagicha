@@ -3,11 +3,15 @@ import { ValidationError } from '../../common/errors';
 import { parseMediaKey } from '../media';
 import { UserRepository } from './user.repository';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { toUserView, type UserView } from './user-view';
+import { type UserView } from './user-view';
+import { UserViews } from './user-views';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly users: UserRepository) {}
+  constructor(
+    private readonly users: UserRepository,
+    private readonly views: UserViews,
+  ) {}
 
   async updateProfile(
     userId: string,
@@ -26,7 +30,7 @@ export class UserService {
       reminder_morning_min: dto.reminder_morning_min,
       reminder_evening_min: dto.reminder_evening_min,
     });
-    return toUserView(user);
+    return this.views.of(user);
   }
 }
 

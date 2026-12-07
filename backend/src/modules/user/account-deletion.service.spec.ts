@@ -44,6 +44,7 @@ function build(stored: User) {
     users as unknown as UserRepository,
     audit as unknown as AuditService,
     new FixedClock(NOW),
+    { of: (u: unknown) => u } as never,
   );
   return { service, users, audit };
 }

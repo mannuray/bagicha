@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConflictError, UnauthorizedError } from '../../common/errors';
 import { Clock } from '../../common/time';
 import { AuditAction, AuditService } from '../audit';
-import { toUserView, type UserView } from './user-view';
+import { type UserView } from './user-view';
+import { UserViews } from './user-views';
 import { UserRepository } from './user.repository';
 
 /** The notice period between asking to delete and the account being erased. */
@@ -16,6 +17,7 @@ export class AccountDeletionService {
     private readonly users: UserRepository,
     private readonly audit: AuditService,
     private readonly clock: Clock,
+    private readonly views: UserViews,
   ) {}
 
   /** Schedules erasure 30 days out and signs out every device. Asking again keeps the first date. */
@@ -32,7 +34,7 @@ export class AccountDeletionService {
         snapshot: { user_id: userId, due_at: due.toISOString() },
       });
     }
-    return toUserView(user);
+    return this.views.of(user);
   }
 
   /**
@@ -47,7 +49,7 @@ export class AccountDeletionService {
         'This account no longer exists',
       );
     }
-    if (!user.deletion_due_at) return toUserView(user);
+    if (!user.deletion_due_at) return this.views.of(user);
     const kept = await this.users.keepIfNotDue(userId, this.clock.now());
     if (!kept) {
       throw new ConflictError(
@@ -62,6 +64,6 @@ export class AccountDeletionService {
       targetId: userId,
       snapshot: { user_id: userId },
     });
-    return toUserView(kept);
+    return this.views.of(kept);
   }
 }
