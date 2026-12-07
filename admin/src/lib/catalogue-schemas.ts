@@ -135,3 +135,14 @@ export const catalogueEntrySchema = z.discriminatedUnion('readable', [
   z.object({ key: z.string(), kind: z.string(), status: catalogueStatusSchema, readable: z.literal(true), entry: z.unknown() }),
   z.object({ key: z.string(), kind: z.string(), status: catalogueStatusSchema, readable: z.literal(false), problems: z.array(z.string()) }),
 ]);
+
+const plantCountSchema = z.object({ key: z.string(), name: z.string(), plants: z.number(), gardeners: z.number() });
+export type PlantCount = z.infer<typeof plantCountSchema>;
+
+/** GET /admin/plants/overview */
+export const plantsOverviewSchema = z.object({
+  districts: z.array(z.string()),
+  most_grown: z.array(plantCountSchema),
+  not_in_catalogue: z.array(plantCountSchema.extend({ draft_exists: z.boolean() })),
+  care_not_reviewed: z.array(plantCountSchema),
+});
