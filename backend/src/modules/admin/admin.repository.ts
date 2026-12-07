@@ -17,6 +17,11 @@ export class AdminRepository {
     return this.prisma.admin.findUnique({ where: { id } });
   }
 
+  findManyByIds(ids: string[]): Promise<Admin[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return this.prisma.admin.findMany({ where: { id: { in: ids } } });
+  }
+
   async recordLogin(id: string, at: Date): Promise<void> {
     await this.prisma.admin.update({
       where: { id },

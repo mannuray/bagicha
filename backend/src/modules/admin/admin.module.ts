@@ -4,7 +4,15 @@ import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { UserModule } from '../user';
 import { ADMIN_JWT_SERVICE, AdminAuthService } from './admin-auth.service';
-import { AdminAuthController, AdminUsersController } from './admin.controller';
+import {
+  AdminAuditController,
+  AdminAuthController,
+  AdminDashboardController,
+  AdminUsersController,
+} from './admin.controller';
+import { AdminAuditRepository } from './admin-audit.repository';
+import { AdminAuditService } from './admin-audit.service';
+import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminJwtStrategy } from './admin-jwt.strategy';
 import { AdminRepository } from './admin.repository';
 import { AdminInsightsRepository } from './admin-insights.repository';
@@ -13,10 +21,18 @@ import { ADMIN_TOKEN_TTL } from './admin-token';
 
 @Module({
   imports: [UserModule, PassportModule],
-  controllers: [AdminAuthController, AdminUsersController],
+  controllers: [
+    AdminAuthController,
+    AdminUsersController,
+    AdminDashboardController,
+    AdminAuditController,
+  ],
   providers: [
     AdminRepository,
     AdminInsightsRepository,
+    AdminAuditRepository,
+    AdminDashboardService,
+    AdminAuditService,
     AdminAuthService,
     AdminUsersService,
     AdminJwtStrategy,

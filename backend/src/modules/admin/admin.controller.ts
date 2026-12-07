@@ -16,6 +16,9 @@ import { AuthGuard } from '@nestjs/passport';
 import { RateLimit } from '../../common/rate-limit';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminUsersService } from './admin-users.service';
+import { AdminDashboardService } from './admin-dashboard.service';
+import { AdminAuditService } from './admin-audit.service';
+import { AuditQueryDto } from './dto/audit-query.dto';
 import { ADMIN_JWT, type AuthedAdminRequest } from './admin-token';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import { SearchUsersQueryDto } from './dto/search-users.dto';
@@ -69,5 +72,29 @@ export class AdminUsersController {
     @Body() dto: SetPlantChatDto,
   ) {
     return this.users.setPlantChat(req.user.id, userId, dto.enabled);
+  }
+}
+
+@Controller('admin/dashboard')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminDashboardController {
+  constructor(private readonly dashboard: AdminDashboardService) {}
+
+  /** The console's first screen: counts only. */
+  @Get()
+  get() {
+    return this.dashboard.dashboard();
+  }
+}
+
+@Controller('admin/audit')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminAuditController {
+  constructor(private readonly audit: AdminAuditService) {}
+
+  /** The admins' own actions, newest first, 50 a page. */
+  @Get()
+  list(@Query() query: AuditQueryDto) {
+    return this.audit.page(query.action, query);
   }
 }
