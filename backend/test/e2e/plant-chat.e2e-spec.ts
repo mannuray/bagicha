@@ -166,4 +166,143 @@ describe('plant chat', () => {
       expect(res.body.error.code).toBe('PLANT_CHAT_NOT_FOUND');
     });
   });
+
+  describe('cards', () => {
+    const decide = (
+      chatId: string,
+      proposalId: string,
+      action: 'accept' | 'dismiss',
+      body: object = {},
+    ) =>
+      request(app.getHttpServer())
+        .post(`/api/v1/plant-chats/${chatId}/proposals/${proposalId}/${action}`)
+        .set('Authorization', `Bearer ${tokenFor(app, user)}`)
+        .send(body);
+    const cardFrom = async (text: string) => {
+      const chat = (await send({ text })).body.data;
+      return { chatId: chat.id as string, card: chat.proposals[0] };
+    };
+    const tasks = () =>
+      request(app.getHttpServer())
+        .get('/api/v1/ledger/tasks')
+        .set('Authorization', `Bearer ${tokenFor(app, user)}`);
+
+    it('accepting a reminder card adds one AI_CHAT task that links back to the chat', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const res = await decide(chatId, card.id, 'accept');
+
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({ status: 'ACCEPTED' });
+      const list = (await tasks()).body.data;
+      expect(list).toHaveLength(1);
+      expect(list[0]).toMatchObject({
+        title: 'Check the wound',
+        source: 'AI_CHAT',
+        chat_id: chatId,
+      });
+      expect(res.body.data.result_id).toBe(list[0].id);
+    });
+
+    it('Change: the edited title and date are used', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const due = new Date(Date.now() + 10 * 86_400_000)
+        .toISOString()
+        .slice(0, 10);
+      await decide(chatId, card.id, 'accept', {
+        title: 'Look for fresh gum',
+        due_date: due,
+      });
+      const [task] = (await tasks()).body.data;
+      expect(task.title).toBe('Look for fresh gum');
+      expect(task.due_date.slice(0, 10)).toBe(due);
+    });
+
+    it('a date beyond a year is refused and nothing is saved', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const res = await decide(chatId, card.id, 'accept', {
+        due_date: '2099-01-01',
+      });
+      expect(res.status).toBe(422);
+      expect(res.body.error.code).toBe('PLANT_CHAT_DATE_OUT_OF_RANGE');
+      expect(await prisma.task.count()).toBe(0);
+      expect(
+        (
+          await prisma.plantChatProposal.findUniqueOrThrow({
+            where: { id: card.id },
+          })
+        ).status,
+      ).toBe('PENDING');
+    });
+
+    it('accepting twice saves once', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const [a, b] = await Promise.all([
+        decide(chatId, card.id, 'accept'),
+        decide(chatId, card.id, 'accept'),
+      ]);
+      expect([a.status, b.status]).toEqual([200, 200]);
+      expect(await prisma.task.count()).toBe(1);
+    });
+
+    it('a story card adds a TREATMENT entry and no reminder', async () => {
+      const { chatId, card } = await cardFrom('add it to the story');
+      await decide(chatId, card.id, 'accept');
+      const entries = await prisma.journalEntry.findMany({
+        where: { plant_id: plantId },
+      });
+      expect(entries.map((e) => [e.type, e.content])).toEqual([
+        ['TREATMENT', 'Scraped the wound and painted Bordeaux paste'],
+      ]);
+      expect(await prisma.task.count()).toBe(0);
+    });
+
+    it('a diagnosis card adds an outcome and no tasks', async () => {
+      const { chatId, card } = await cardFrom('please diagnose');
+      const res = await decide(chatId, card.id, 'accept');
+      expect(res.status).toBe(200);
+      expect(await prisma.task.count()).toBe(0);
+      const recent = await request(app.getHttpServer())
+        .get('/api/v1/diagnosis/outcomes')
+        .set('Authorization', `Bearer ${tokenFor(app, user)}`);
+      expect(recent.body.data.items).toEqual([
+        expect.objectContaining({
+          id: res.body.data.result_id,
+          primary_issue: 'DISEASE',
+          severity: 'MEDIUM',
+        }),
+      ]);
+    });
+
+    it('dismiss marks it dismissed and saves nothing', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const res = await decide(chatId, card.id, 'dismiss');
+      expect(res.body.data.status).toBe('DISMISSED');
+      expect(await prisma.task.count()).toBe(0);
+      const after = await decide(chatId, card.id, 'accept');
+      expect(after.body.data.status).toBe('DISMISSED');
+      expect(await prisma.task.count()).toBe(0);
+    });
+
+    it('ended plant is read-only for cards too', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      await prisma.plant.update({
+        where: { id: plantId },
+        data: { ended_at: new Date(), end_reason: 'UNKNOWN_CAUSE' },
+      });
+      const res = await decide(chatId, card.id, 'accept');
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('PLANT_ENDED');
+    });
+
+    it('another user’s card is not found', async () => {
+      const { chatId, card } = await cardFrom('remind me');
+      const other = await seedUser(prisma);
+      process.env.PLANT_CHAT_ALLOWED_USERS = `${user.id},${other.id}`;
+      const res = await request(app.getHttpServer())
+        .post(`/api/v1/plant-chats/${chatId}/proposals/${card.id}/accept`)
+        .set('Authorization', `Bearer ${tokenFor(app, other)}`)
+        .send({});
+      expect(res.status).toBe(404);
+    });
+  });
 });

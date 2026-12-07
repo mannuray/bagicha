@@ -126,6 +126,7 @@ export function mapTaskView(
     plant_cycle_id: task.plant_cycle_id,
     cycle_year: task.plant_cycle?.cycle_year ?? null,
     source_summary: hi?.summary ?? buildTaskSourceSummary(task),
+    chat_id: chatIdOf(task),
     care_how:
       how && hi
         ? {
@@ -164,4 +165,14 @@ function careHowOf(task: {
     amount: text(m.amount),
     window_end: text(m.window_end),
   };
+}
+
+/** The plant chat a reminder came from (only reminders the gardener accepted from a chat). */
+function chatIdOf(task: {
+  source: TaskSource;
+  metadata?: Prisma.JsonValue | null;
+}): string | null {
+  if (task.source !== TaskSource.AI_CHAT) return null;
+  const m = (task.metadata ?? {}) as Record<string, unknown>;
+  return typeof m.chat_id === 'string' ? m.chat_id : null;
 }

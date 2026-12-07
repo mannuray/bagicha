@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import {
   Prisma,
   PlantChatProposalKind,
+  PlantChatProposalStatus,
   PlantChatRole,
   type PlantChat,
   type PlantChatProposal,
@@ -53,6 +54,38 @@ export class PlantChatRepository {
     return this.db(tx).plantChat.findFirst({
       where: { id: chatId, user_id: userId },
       include: EVERYTHING,
+    });
+  }
+
+  proposal(id: string): Promise<PlantChatProposal> {
+    return this.prisma.plantChatProposal.findUniqueOrThrow({ where: { id } });
+  }
+
+  /** Moves a pending card to `status`; false when someone else already decided it. */
+  async claim(
+    id: string,
+    status: PlantChatProposalStatus,
+    at: Date,
+  ): Promise<boolean> {
+    const { count } = await this.prisma.plantChatProposal.updateMany({
+      where: { id, status: PlantChatProposalStatus.PENDING },
+      data: { status, decided_at: at },
+    });
+    return count === 1;
+  }
+
+  async setResult(id: string, resultId: string): Promise<void> {
+    await this.prisma.plantChatProposal.update({
+      where: { id },
+      data: { result_id: resultId },
+    });
+  }
+
+  /** Puts a claimed card back to pending after its write failed. */
+  async release(id: string): Promise<void> {
+    await this.prisma.plantChatProposal.update({
+      where: { id },
+      data: { status: PlantChatProposalStatus.PENDING, decided_at: null },
     });
   }
 
