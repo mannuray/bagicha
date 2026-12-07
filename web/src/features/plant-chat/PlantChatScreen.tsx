@@ -113,6 +113,7 @@ export function PlantChatScreen() {
   const cardsFor = (turnId: string) => {
     const cards = view?.proposals.filter((p) => p.turn_id === turnId) ?? [];
     if (cards.length === 0) return null;
+    const photoUrls = new Map(view?.turns.flatMap((t) => t.photos.map((p) => [p.key, p.url] as const)) ?? []);
     const busyId = accept.isPending ? accept.variables?.proposalId : dismiss.isPending ? dismiss.variables : null;
     return (
       <div className="flex flex-col gap-2">
@@ -123,6 +124,7 @@ export function PlantChatScreen() {
             readOnly={view?.read_only ?? false}
             now={now}
             busy={busyId === card.id}
+            photoUrl={card.kind === 'STORY_ENTRY' && card.payload.photo_key ? photoUrls.get(card.payload.photo_key) : undefined}
             onAccept={(edits) => decide(accept.mutateAsync({ proposalId: card.id, edits }))}
             onDismiss={() => decide(dismiss.mutateAsync(card.id))}
           />

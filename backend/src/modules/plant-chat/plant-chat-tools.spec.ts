@@ -66,8 +66,21 @@ describe('plant chat tools', () => {
     });
   });
 
+  it('shortens a long why instead of losing it', () => {
+    const card = reminder({
+      title: 'Check',
+      due_in_days: 3,
+      type: 'INSPECT',
+      why: 'w'.repeat(400),
+    });
+    expect(card?.payload).toMatchObject({ why: 'w'.repeat(299) + '…' });
+    expect(
+      reminder({ title: 'Check', due_in_days: 3, type: 'INSPECT' })?.payload,
+    ).toMatchObject({ why: null });
+  });
+
   describe('story entry cards', () => {
-    it('keeps a photo only if it came from this chat', () => {
+    it('keeps a photo only if it came from this chat, else saves the words alone', () => {
       expect(
         parseProposal(
           {
@@ -96,7 +109,7 @@ describe('plant chat tools', () => {
           },
           ctx,
         ),
-      ).toBeNull();
+      ).toEqual({ kind: 'STORY_ENTRY', payload: { type: 'NOTE', text: 'x' } });
     });
 
     it('drops an unknown entry type or empty text', () => {

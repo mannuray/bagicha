@@ -65,7 +65,8 @@ export const PLANT_CHAT_TOOLS: AiTool[] = [
         },
         photo_key: {
           type: 'string',
-          description: 'Optional: one photo key the gardener sent in this chat',
+          description:
+            'Optional: one photo key exactly as listed in the chat, e.g. from "[photos: chat/…]"',
         },
       },
       required: ['type', 'text'],
@@ -138,6 +139,14 @@ function text(value: unknown, max: number): string | null {
   return trimmed.length > 0 && trimmed.length <= max ? trimmed : null;
 }
 
+/** Free text cut to `max` characters (with an ellipsis), or null when absent or blank. */
+function clipped(value: unknown, max: number): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max - 1)}…`;
+}
+
 function oneOf<T extends string>(
   value: unknown,
   options: readonly T[],
@@ -163,7 +172,7 @@ function reminder(
     return null;
   return {
     kind: PlantChatProposalKind.REMINDER,
-    payload: { title, due_date: dueDate, type, why: text(args.why, 300) },
+    payload: { title, due_date: dueDate, type, why: clipped(args.why, 300) },
   };
 }
 
@@ -174,17 +183,15 @@ function story(
   const type = oneOf(args.type, STORY_TYPES);
   const body = text(args.text, 1000);
   if (!type || !body) return null;
-  if (args.photo_key === undefined || args.photo_key === null) {
-    return {
-      kind: PlantChatProposalKind.STORY_ENTRY,
-      payload: { type, text: body },
-    };
-  }
+  // A photo the gardener didn't send in this chat is dropped; the words still make a card.
   if (
     typeof args.photo_key !== 'string' ||
     !ctx.chatPhotoKeys.includes(args.photo_key)
   ) {
-    return null;
+    return {
+      kind: PlantChatProposalKind.STORY_ENTRY,
+      payload: { type, text: body },
+    };
   }
   return {
     kind: PlantChatProposalKind.STORY_ENTRY,

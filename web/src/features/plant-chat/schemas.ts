@@ -23,7 +23,7 @@ export const proposalSchema = z.discriminatedUnion('kind', [
   z.object({
     ...proposalBase,
     kind: z.literal('REMINDER'),
-    payload: z.object({ title: z.string(), due_date: z.string(), type: z.string(), why: z.string() }),
+    payload: z.object({ title: z.string(), due_date: z.string(), type: z.string(), why: z.string().nullable() }),
   }),
   z.object({
     ...proposalBase,

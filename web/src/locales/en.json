@@ -949,7 +949,8 @@
       "no": "No",
       "dismissed": "Dismissed",
       "title": "Title",
-      "date": "Date"
+      "date": "Date",
+      "photo": "Photo to save"
     },
     "section": "Plant chat",
     "ask": "Ask about this plant",

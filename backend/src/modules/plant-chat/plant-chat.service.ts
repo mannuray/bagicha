@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { NotFoundError, ValidationError } from '../../common/errors';
+import {
+  NotFoundError,
+  UpstreamError,
+  ValidationError,
+} from '../../common/errors';
 import { TransactionRunner } from '../../common/prisma/transaction';
 import { Clock } from '../../common/time';
-import { AiProvider, type AiChatTurn } from '../ai';
+import { AiProvider } from '../ai';
 import { MediaService } from '../media';
 import { PlantRecordService } from '../plant-ledger';
 import { PlantChatAccess } from './plant-chat.access.service';
-import { PLANT_CHAT_HISTORY_TURNS } from './plant-chat-access';
+import { aiTurns, savedReply } from './plant-chat-history';
 import { buildPlantChatSystem } from './plant-chat-prompt';
 import {
   parseProposal,
@@ -78,7 +82,11 @@ export class PlantChatService {
       feature: 'plant_chat',
       system: buildPlantChatSystem(context, now),
       tools: PLANT_CHAT_TOOLS,
-      turns: [...history(chat), { role: 'user', text, images }],
+      turns: aiTurns(chat?.turns ?? [], {
+        text,
+        photoKeys: input.photoKeys,
+        images,
+      }),
     });
 
     const chatPhotoKeys = [
@@ -94,6 +102,12 @@ export class PlantChatService {
         );
       return parsed ? [parsed] : [];
     });
+    const replyText = savedReply(reply.text, proposals.length);
+    if (replyText === null) {
+      // Saving an empty turn would break every later message in this chat.
+      this.logger.warn({ plantId }, 'Plant chat reply was empty');
+      throw new UpstreamError('AI_PROVIDER_ERROR', 'The AI gave no reply');
+    }
 
     const chatId = await this.transactions.run((tx) =>
       this.chats.saveExchange(
@@ -103,7 +117,7 @@ export class PlantChatService {
           chatId: chat?.id ?? null,
           userText: text,
           photoKeys: input.photoKeys,
-          replyText: reply.text,
+          replyText,
           proposals: proposals.map((p: ParsedProposal) => ({
             kind: p.kind,
             payload: p.payload,
@@ -152,22 +166,4 @@ export class PlantChatService {
 
 function chatNotFound() {
   return new NotFoundError('PLANT_CHAT_NOT_FOUND', 'Chat not found');
-}
-
-/**
- * What the AI re-reads: the first message (it usually states the problem) and
- * the latest turns, words only; photos go with the message they came in.
- */
-function history(chat: ChatWithEverything | null): AiChatTurn[] {
-  if (!chat) return [];
-  const turns = chat.turns;
-  const recent = turns.slice(-PLANT_CHAT_HISTORY_TURNS);
-  const kept = turns.length > recent.length ? [turns[0], ...recent] : recent;
-  return kept.map((t) => ({
-    role: t.role === 'USER' ? 'user' : 'model',
-    text:
-      t.photo_keys.length > 0
-        ? `${t.text}\n[sent ${t.photo_keys.length} photo(s)]`
-        : t.text,
-  }));
 }

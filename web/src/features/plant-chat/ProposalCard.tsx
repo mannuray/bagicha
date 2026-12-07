@@ -65,6 +65,7 @@ export function ProposalCard({
   readOnly,
   now,
   busy,
+  photoUrl,
   onAccept,
   onDismiss,
 }: {
@@ -72,6 +73,8 @@ export function ProposalCard({
   readOnly: boolean;
   now: Date;
   busy: boolean;
+  /** A story card's photo, signed for showing (from the chat's turns). */
+  photoUrl?: string;
   onAccept: (edits?: ReminderEdits) => void;
   onDismiss: () => void;
 }) {
@@ -95,6 +98,7 @@ export function ProposalCard({
           {card.kind === 'REMINDER' && <p className="font-label text-xs text-on-surface-variant">{dayWithWeekday(card.payload.due_date, i18n.language)}</p>}
           {detail && <p className="font-body text-xs text-on-surface-variant">{detail}</p>}
         </div>
+        {photoUrl && <img src={photoUrl} alt={t('plantChat.card.photo')} className="h-14 w-14 shrink-0 rounded-xl object-cover" />}
       </div>
 
       {!pending ? (

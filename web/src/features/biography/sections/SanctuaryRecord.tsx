@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ErrorState, LoadingState, Pill } from '../../../ui';
+import { Link } from 'react-router';
+import { Button, ErrorState, Icon, LoadingState, Pill } from '../../../ui';
 import { useMediaUrl, useTimeline, type JournalEntry } from '../../journal';
 import { entryTags, groupByYear, TIMELINE_FILTERS, type EntryTag, type TimelineFilter } from '../record-timeline';
 import { humanize, photoKeyOf, shortDate } from './format';
@@ -36,7 +37,7 @@ export function SanctuaryRecord({ plantId }: { plantId: string }) {
               <h3 className="mb-3 font-label text-sm font-bold uppercase tracking-[0.2em] text-secondary">{group.year}</h3>
               <ul className="space-y-3">
                 {group.entries.map((entry) => (
-                  <RecordCard key={entry.id} entry={entry} />
+                  <RecordCard key={entry.id} entry={entry} plantId={plantId} />
                 ))}
               </ul>
             </li>
@@ -52,8 +53,10 @@ export function SanctuaryRecord({ plantId }: { plantId: string }) {
   );
 }
 
-function RecordCard({ entry }: { entry: JournalEntry }) {
+function RecordCard({ entry, plantId }: { entry: JournalEntry; plantId: string }) {
   const { t, i18n } = useTranslation();
+  // An entry saved from a plant chat card links back to that chat.
+  const chatId = typeof entry.metadata?.chat_id === 'string' ? entry.metadata.chat_id : null;
   const photo = useMediaUrl(photoKeyOf(entry));
   const tags = entryTags(entry);
   return (
@@ -71,6 +74,12 @@ function RecordCard({ entry }: { entry: JournalEntry }) {
           <span className="shrink-0 font-label text-xs font-bold text-primary-container">{shortDate(entry.timestamp, i18n.language)}</span>
         </div>
         {entry.content && <p className="line-clamp-3 font-body text-sm text-on-surface">{entry.content}</p>}
+        {chatId && (
+          <Link to={`/plants/${plantId}/chat/${chatId}`} className="mt-1 inline-flex min-h-8 items-center gap-1 font-label text-xs font-bold text-secondary">
+            <Icon name="forum" className="text-[16px]" />
+            {t('tasks.backToChat')}
+          </Link>
+        )}
         {tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {tags.map((tag) => (

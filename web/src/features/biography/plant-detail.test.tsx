@@ -94,6 +94,18 @@ describe('tree biography', () => {
       expect(screen.queryByRole('link', { name: /ask about this plant/i })).not.toBeInTheDocument();
     });
 
+    it('a story entry saved from a chat links back to it', async () => {
+      handlers();
+      server.use(
+        http.get(`${API}/ledger/plants/p1/timeline`, () =>
+          HttpResponse.json(pageOf([entry({ id: 'j3', type: 'TREATMENT', content: 'Painted the paste', metadata: { chat_id: 'c7' } }), entry({ id: 'j1', type: 'NOTE', content: 'First note' })])),
+        ),
+      );
+      renderWithApp(routes, { route: '/plants/p1', user: withChat });
+      expect(await screen.findByRole('link', { name: /back to chat/i })).toHaveAttribute('href', '/plants/p1/chat/c7');
+      expect(screen.getAllByRole('link', { name: /back to chat/i })).toHaveLength(1);
+    });
+
     it('shows neither without plant chat', async () => {
       handlers();
       renderWithApp(routes, { route: '/plants/p1' });

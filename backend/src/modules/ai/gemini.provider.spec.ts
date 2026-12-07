@@ -160,7 +160,7 @@ describe('GeminiProvider.chat', () => {
     ],
   };
 
-  it('sends the rules, the tools and the history in order, with a 60 s timeout', async () => {
+  it('sends the rules, the tools and the history in order, with a 40 s timeout', async () => {
     const { provider, getGenerativeModel, generateContent } = chatBuild([
       { text: 'Looks clean.' },
     ]);
@@ -171,7 +171,7 @@ describe('GeminiProvider.chat', () => {
         systemInstruction: 'You help with one plant.',
         tools: [{ functionDeclarations: [tool] }],
       },
-      { timeout: 60_000 },
+      { timeout: 40_000 },
     );
     expect(generateContent).toHaveBeenCalledWith({
       contents: [
@@ -185,6 +185,42 @@ describe('GeminiProvider.chat', () => {
           ],
         },
       ],
+    });
+  });
+
+  it('leaves out a blank text part, so a photo-only message is valid', async () => {
+    const { provider, generateContent } = chatBuild([{ text: 'A clean cut.' }]);
+    await provider.chat({
+      ...request,
+      turns: [
+        {
+          role: 'user',
+          text: '  ',
+          images: [{ data: 'abc', mimeType: 'image/jpeg' }],
+        },
+      ],
+    });
+    expect(generateContent).toHaveBeenCalledWith({
+      contents: [
+        {
+          role: 'user',
+          parts: [{ inlineData: { data: 'abc', mimeType: 'image/jpeg' } }],
+        },
+      ],
+    });
+  });
+
+  it('gives the follow-up only 15 s, so both calls end inside the 60 s retry window', async () => {
+    const { provider, generateContent } = chatBuild([
+      {
+        text: '',
+        calls: [{ name: 'propose_reminder', args: { title: 'Check' } }],
+      },
+      { text: 'Added a reminder.' },
+    ]);
+    await provider.chat(request);
+    expect((generateContent.mock.calls[1] as unknown[])[1]).toEqual({
+      timeout: 15_000,
     });
   });
 

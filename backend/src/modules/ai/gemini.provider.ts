@@ -26,7 +26,13 @@ export type GeminiClientFactory = (
 /** A hung AI call must not hold a request (and its memory) open indefinitely. */
 const AI_TIMEOUT_MS = 30_000;
 /** A chat reply reads history and photos; it gets longer before giving up. */
-const CHAT_TIMEOUT_MS = 60_000;
+/**
+ * The chat's two calls (the reply, then words after tool-only replies) end
+ * within 55 s together: inside the 60 s idempotency slot, so a retry waits for
+ * the first send instead of running the AI again, and inside the app's 90 s.
+ */
+const CHAT_TIMEOUT_MS = 40_000;
+const CHAT_FOLLOW_UP_TIMEOUT_MS = 15_000;
 /** What a tool call returns to the model: the server only shows it as a card. */
 const TOOL_RESULT = { shown_to_gardener_as_card: true };
 
@@ -106,7 +112,10 @@ export class GeminiProvider extends AiProvider {
               },
             ];
             text = (
-              await generative.generateContent({ contents: followUp })
+              await generative.generateContent(
+                { contents: followUp },
+                { timeout: CHAT_FOLLOW_UP_TIMEOUT_MS },
+              )
             ).response.text();
           }
           this.metrics.aiCall(request.feature, 'ok');
@@ -174,8 +183,9 @@ export class GeminiProvider extends AiProvider {
   }
 }
 
+/** One turn as Gemini parts; a blank text part is left out (Gemini rejects empty parts). */
 function toContent(turn: AiChatTurn): Content {
-  const parts: Part[] = [{ text: turn.text }];
+  const parts: Part[] = turn.text.trim() ? [{ text: turn.text }] : [];
   for (const image of turn.images ?? []) parts.push({ inlineData: image });
   return { role: turn.role, parts };
 }

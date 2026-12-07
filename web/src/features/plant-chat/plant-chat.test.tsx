@@ -214,6 +214,24 @@ describe('plant chat', () => {
     expect(screen.queryByLabelText(/add a photo/i)).not.toBeInTheDocument();
   });
 
+  it('a reminder card without a why still shows, and the chat still opens', async () => {
+    plantAndChat(chat({ proposals: [reminder({ payload: { ...reminder().payload, why: null } })] }));
+    open();
+    const card = await screen.findByRole('article', { name: /check the wound/i });
+    expect(within(card).getByRole('button', { name: /add reminder/i })).toBeInTheDocument();
+  });
+
+  it('a story card shows the photo it would save', async () => {
+    plantAndChat(
+      chat({
+        proposals: [{ id: 'pr2', turn_id: 't2', kind: 'STORY_ENTRY', status: 'PENDING', payload: { type: 'TREATMENT', text: 'Painted the paste', photo_key: 'chat/u1/a.jpg' }, result_id: null }],
+      }),
+    );
+    open();
+    const card = await screen.findByRole('article', { name: /painted the paste/i });
+    expect(within(card).getByRole('img', { name: /photo to save/i })).toHaveAttribute('src', 'https://img.test/a.jpg');
+  });
+
   it('story and diagnosis cards show what will be saved', async () => {
     plantAndChat(
       chat({
