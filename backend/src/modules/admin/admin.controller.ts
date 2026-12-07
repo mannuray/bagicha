@@ -21,6 +21,8 @@ import { AdminAuditService } from './admin-audit.service';
 import { AuditQueryDto } from './dto/audit-query.dto';
 import { AdminCatalogueService } from './admin-catalogue.service';
 import { CatalogueQueryDto } from './dto/catalogue-query.dto';
+import { AdminPlantsService } from './admin-plants.service';
+import { PlantsOverviewQueryDto } from './dto/plants-overview.dto';
 import { ADMIN_JWT, type AuthedAdminRequest } from './admin-token';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import { SearchUsersQueryDto } from './dto/search-users.dto';
@@ -122,5 +124,17 @@ export class AdminCatalogueController {
   @Get(':kind/:key')
   entry(@Param('kind') kind: string, @Param('key') key: string) {
     return this.catalogue.entry(kind, key);
+  }
+}
+
+@Controller('admin/plants')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminPlantsController {
+  constructor(private readonly plants: AdminPlantsService) {}
+
+  /** What gardeners grow, as counts: most grown, not in the catalogue, care not reviewed. */
+  @Get('overview')
+  overview(@Query() query: PlantsOverviewQueryDto) {
+    return this.plants.overview(query.district);
   }
 }

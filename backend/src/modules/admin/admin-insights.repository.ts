@@ -18,6 +18,16 @@ export interface DashboardCounts {
   plant_chat: { users_on: number; messages_today: number };
 }
 
+/** A plant still growing, with only what says what it is. */
+export interface GrowingPlant {
+  user_id: string;
+  record_kind: 'TREE' | 'FLOWER' | 'CROP';
+  crop_id: string | null;
+  name: string;
+  species: string;
+  variety: string | null;
+}
+
 @Injectable()
 export class AdminInsightsRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -74,5 +84,36 @@ export class AdminInsightsRepository {
       }),
     ]);
     return { growing, ended };
+  }
+
+  /** Plants not ended, optionally only those of gardeners in `district` (any letter case). */
+  growingPlants(district?: string): Promise<GrowingPlant[]> {
+    return this.prisma.plant.findMany({
+      where: {
+        ended_at: null,
+        ...(district
+          ? { user: { district: { equals: district, mode: 'insensitive' } } }
+          : {}),
+      },
+      select: {
+        user_id: true,
+        record_kind: true,
+        crop_id: true,
+        name: true,
+        species: true,
+        variety: true,
+      },
+    });
+  }
+
+  /** Districts of gardeners who have a growing plant, sorted. */
+  async plantDistricts(): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      where: { district: { not: null }, plants: { some: { ended_at: null } } },
+      select: { district: true },
+      distinct: ['district'],
+      orderBy: { district: 'asc' },
+    });
+    return rows.flatMap((r) => (r.district ? [r.district] : []));
   }
 }
