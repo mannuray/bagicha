@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { messageFor } from '../../lib/error-messages';
 import { Icon, cx } from '../../ui';
 import type { Task } from './schemas';
@@ -77,6 +78,15 @@ export function TaskCard({
             )}
             {hasDetails && <Icon name={open ? 'expand_less' : 'expand_more'} className="text-[16px] text-outline" />}
           </p>
+          {task.chat_id && task.plant_id && (
+            <Link
+              to={`/plants/${task.plant_id}/chat/${task.chat_id}`}
+              className="mt-1 inline-flex min-h-8 items-center gap-1 font-label text-xs font-bold text-secondary"
+            >
+              <Icon name="forum" className="text-[16px]" />
+              {t('tasks.backToChat')}
+            </Link>
+          )}
           {open &&
             (task.care_how ? (
               <CareHow how={task.care_how} />

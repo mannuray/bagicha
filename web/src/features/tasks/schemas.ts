@@ -17,6 +17,8 @@ export const taskSchema = z.object({
   plant_cycle_id: z.string().nullable(),
   cycle_year: z.number().nullable(),
   source_summary: z.string().nullable(),
+  /** The plant chat a reminder came from (AI_CHAT tasks only); older servers send none. */
+  chat_id: z.string().nullable().default(null),
   /** How to do a tree-care reminder; absent on other tasks (and from older servers). */
   care_how: z
     .object({

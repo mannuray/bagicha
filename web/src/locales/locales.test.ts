@@ -38,6 +38,7 @@ const HINDI_PENDING_REVIEW: string[] = [
   'weather.range',
   'weather.tipLabel',
   'plantChat.',
+  'tasks.backToChat',
   'errors.PLANT_CHAT_',
   'errors.PLANT_ENDED',
   'errors.MEDIA_NOT_FOUND',

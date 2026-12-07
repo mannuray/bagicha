@@ -5,7 +5,7 @@ import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cycleRecord, fail, ok, pagedResponse, pageOf, plantRecord, taskRecord } from '../../test/fixtures';
 import { API, server } from '../../test/msw/server';
-import { renderWithApp } from '../../test/render';
+import { renderWithApp, testUser } from '../../test/render';
 import { LogMomentScreen } from '../journal';
 import { TasksScreen } from '../tasks';
 import { PlantDetailScreen } from '.';
@@ -61,6 +61,46 @@ describe('tree biography', () => {
     vi.setSystemTime(new Date('2026-11-10T06:00:00Z'));
   });
   afterEach(() => vi.useRealTimers());
+
+  describe('plant chat', () => {
+    const withChat = testUser({ features: { plant_chat: true } });
+    const chats = (items: object[]) =>
+      server.use(http.get(`${API}/plants/p1/chats`, () => HttpResponse.json(ok({ items }))));
+
+    it('offers Ask about this plant, continuing the latest chat, and lists past chats', async () => {
+      handlers();
+      chats([
+        { id: 'c2', first_text: 'Gum is oozing from the trunk', updated_at: '2026-11-09T05:00:00Z' },
+        { id: 'c1', first_text: 'Leaves curling', updated_at: '2026-10-01T05:00:00Z' },
+      ]);
+      renderWithApp(routes, { route: '/plants/p1', user: withChat });
+      expect(await screen.findByRole('link', { name: /ask about this plant/i })).toHaveAttribute('href', '/plants/p1/chat/c2');
+      expect(await screen.findByRole('link', { name: /leaves curling/i })).toHaveAttribute('href', '/plants/p1/chat/c1');
+      expect(screen.getByRole('link', { name: /new chat/i })).toHaveAttribute('href', '/plants/p1/chat');
+    });
+
+    it('starts a new chat when there is none yet', async () => {
+      handlers();
+      chats([]);
+      renderWithApp(routes, { route: '/plants/p1', user: withChat });
+      expect(await screen.findByRole('link', { name: /ask about this plant/i })).toHaveAttribute('href', '/plants/p1/chat');
+    });
+
+    it('an ended plant keeps its past chats readable but offers no new ones', async () => {
+      handlers({ plant: { ended_at: '2026-10-05T00:00:00Z', end_reason: 'WEATHER' } });
+      chats([{ id: 'c1', first_text: 'Leaves curling', updated_at: '2026-10-01T05:00:00Z' }]);
+      renderWithApp(routes, { route: '/plants/p1', user: withChat });
+      expect(await screen.findByRole('link', { name: /leaves curling/i })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /ask about this plant/i })).not.toBeInTheDocument();
+    });
+
+    it('shows neither without plant chat', async () => {
+      handlers();
+      renderWithApp(routes, { route: '/plants/p1' });
+      await screen.findAllByRole('heading', { name: /aam/i });
+      expect(screen.queryByRole('link', { name: /ask about this plant/i })).not.toBeInTheDocument();
+    });
+  });
 
   it('This season shows the region note when present', async () => {
     handlers();

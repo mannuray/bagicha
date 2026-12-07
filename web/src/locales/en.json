@@ -291,7 +291,8 @@
       "organic": "Organic way",
       "amount": "For this tree",
       "alternative": "Or"
-    }
+    },
+    "backToChat": "Back to chat"
   },
   "dashboard": {
     "greeting": {
@@ -949,6 +950,13 @@
       "dismissed": "Dismissed",
       "title": "Title",
       "date": "Date"
-    }
+    },
+    "section": "Plant chat",
+    "ask": "Ask about this plant",
+    "past": "Past chats",
+    "newChat": "New chat",
+    "photoOnly": "Photo",
+    "discuss": "Discuss this",
+    "scanSeed": "Scan said: {{issue}}, {{severity}}."
   }
 }

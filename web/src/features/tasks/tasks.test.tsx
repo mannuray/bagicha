@@ -38,6 +38,19 @@ describe('tasks screen', () => {
     expect(puts).toBe(1);
   });
 
+  it('a reminder from plant chat links back to its chat', async () => {
+    server.use(
+      http.get(`${API}/ledger/tasks`, () =>
+        HttpResponse.json(pageOf([taskRecord({ source: 'AI_CHAT', chat_id: 'c1' }), taskRecord({ id: 't2', title: 'Water the bed' })])),
+      ),
+    );
+    renderWithApp(routes, { route: '/tasks' });
+    const fromChat = await screen.findByRole('article', { name: /plan pest response/i });
+    expect(within(fromChat).getByRole('link', { name: /back to chat/i })).toHaveAttribute('href', '/plants/p1/chat/c1');
+    const plain = screen.getByRole('article', { name: /water the bed/i });
+    expect(within(plain).queryByRole('link', { name: /back to chat/i })).not.toBeInTheDocument();
+  });
+
   it('uses compact action buttons, not a full-width bar', async () => {
     server.use(http.get(`${API}/ledger/tasks`, () => HttpResponse.json(pageOf([taskRecord()]))));
     renderWithApp(routes, { route: '/tasks' });

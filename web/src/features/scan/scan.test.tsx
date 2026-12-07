@@ -5,7 +5,7 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fail, ok, pagedResponse, pageOf, plantRecord, taskRecord } from '../../test/fixtures';
 import { API, server } from '../../test/msw/server';
-import { renderWithApp } from '../../test/render';
+import { renderWithApp, testUser } from '../../test/render';
 import { ImageCompressorProvider, type ImageCompressor } from '../journal';
 import { DiagnoseResultScreen, IdentifyResultScreen, ScanScreen, ScanStateProvider } from '.';
 import { useScanState } from './scan-state';
@@ -38,6 +38,17 @@ function Where() {
   return <p data-testid="where">{l.pathname + l.search}</p>;
 }
 
+function SeedProbe() {
+  const l = useLocation();
+  const seed = (l.state as { seed?: { text: string; photo?: File } } | null)?.seed;
+  return (
+    <>
+      <p data-testid="where">{l.pathname}</p>
+      <p data-testid="seed">{seed?.text}</p>
+      <p data-testid="seed-photo">{seed?.photo instanceof File ? `${seed.photo.type} ${seed.photo.size}` : 'none'}</p>
+    </>
+  );
+}
 const compressor: ImageCompressor = {
   compress: vi.fn(() => Promise.resolve({ blob: new Blob(['j']), base64: 'QUJD', width: 10, height: 10 })),
 };
@@ -50,6 +61,7 @@ const tree = (
         <Route path="/scan/identify" element={<IdentifyResultScreen />} />
         <Route path="/scan/diagnose" element={<DiagnoseResultScreen />} />
         <Route path="/plants/new" element={<Where />} />
+        <Route path="/plants/:id/chat" element={<SeedProbe />} />
       </Routes>
     </ScanStateProvider>
   </ImageCompressorProvider>
@@ -104,6 +116,37 @@ describe('scan', () => {
     expect(screen.getByText(/saved to aam/i)).toBeInTheDocument();
     expect(await screen.findByRole('article', { name: /spray neem oil/i })).toBeInTheDocument();
     expect(body).toEqual({ image_base64: 'QUJD', plant_id: 'p1', note: 'leaves curling' });
+  });
+
+  describe('discuss this', () => {
+    async function diagnoseAam(user = testUser({ features: { plant_chat: true } })) {
+      plants();
+      server.use(
+        http.post(`${API}/vision/diagnose`, () =>
+          HttpResponse.json(ok({ diagnosis, persisted: true, session_id: 's', outcome_id: 'o', log_ids: ['l'], task_id: null }), { status: 201 }),
+        ),
+      );
+      renderWithApp(tree, { route: '/scan', user });
+      await userEvent.click(screen.getByRole('button', { name: /what's wrong/i }));
+      await userEvent.click(await screen.findByRole('radio', { name: 'Aam' }));
+      await pickPhoto();
+      await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
+      await screen.findByRole('heading', { name: /pest/i });
+    }
+
+    it('opens the plant’s chat with the diagnosis and the scan photo ready to send', async () => {
+      await diagnoseAam();
+      await userEvent.click(screen.getByRole('button', { name: /discuss this/i }));
+      expect(screen.getByTestId('where')).toHaveTextContent('/plants/p1/chat');
+      expect(screen.getByTestId('seed')).toHaveTextContent('Scan said: Pest, Medium severity. Mealybugs on new flush. Spray neem oil in the evening');
+      // The scan's compressed photo ("ABC") goes with the first message.
+      expect(screen.getByTestId('seed-photo')).toHaveTextContent('image/jpeg 3');
+    });
+
+    it('is not offered without plant chat', async () => {
+      await diagnoseAam(testUser());
+      expect(screen.queryByRole('button', { name: /discuss this/i })).not.toBeInTheDocument();
+    });
   });
 
   it('identify offers "Add as a plant" with the name prefilled', async () => {

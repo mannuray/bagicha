@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { Button, ErrorState, Icon, LoadingState, Screen } from '../../ui';
+import { useSession } from '../auth';
 import { CropHero, JourneyCard } from '../crops';
+import { PlantChatsSection } from '../plant-chat';
 import { useStorage } from '../../lib/storage';
 import { isPlantMissing, LIST_VIEW_KEY, type PlantDetail, NotInGarden, plantName, usePlant } from '../plants';
 import { AtAGlance } from './sections/AtAGlance';
@@ -60,6 +62,7 @@ function BackButton() {
 function Biography({ plant }: { plant: PlantDetail }) {
   const { t } = useTranslation();
   const { now, entries, health, heroKey, ended, crop, flower, ending, openEnding, closeEnding } = usePlantPage(plant);
+  const chatOn = useSession().user?.features.plant_chat ?? false;
 
   return (
     <Screen className="pb-28">
@@ -96,6 +99,7 @@ function Biography({ plant }: { plant: PlantDetail }) {
             <UpcomingCare plantId={plant.id} now={now} />
           </>
         )}
+        {chatOn && <PlantChatsSection plantId={plant.id} ended={ended} />}
         {/* Flowers (seasonal or perennial) compare blooms; trees and vegetables compare yield. */}
         {plant.record_kind === 'FLOWER' ? <FlowerYears plantId={plant.id} /> : <YearOnYear plantId={plant.id} now={now} crop={crop} />}
         {!crop && !flower && <Milestones plant={plant} now={now} />}
