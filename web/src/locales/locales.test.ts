@@ -37,6 +37,10 @@ const HINDI_PENDING_REVIEW: string[] = [
   'weather.high',
   'weather.range',
   'weather.tipLabel',
+  'plantChat.',
+  'errors.PLANT_CHAT_',
+  'errors.PLANT_ENDED',
+  'errors.MEDIA_NOT_FOUND',
 ];
 
 type Tree = { [key: string]: string | Tree };

@@ -21,6 +21,10 @@ export const queryKeys = {
   guide: ['seasonal', 'guide'] as const,
   weather: ['weather'] as const,
   diagnoses: { recent: ['diagnoses', 'recent'] as const },
+  plantChats: {
+    list: (plantId: string) => ['plant-chats', 'list', plantId] as const,
+    detail: (chatId: string) => ['plant-chats', chatId] as const,
+  },
   crops: {
     calendar: ['crops', 'calendar'] as const,
     detail: (cropId: string) => ['crops', 'calendar', cropId] as const,

@@ -36,7 +36,16 @@
     "MEDIA_UNREADABLE": "We couldn't open that photo. Please try another one.",
     "MEDIA_TYPE_UNSUPPORTED": "Please choose a JPEG, PNG or WebP photo.",
     "IDEMPOTENCY_IN_PROGRESS": "This is still being saved — wait a moment and try again.",
-    "ACCOUNT_DELETION_DUE": "The 30 days are up, so this account is being deleted and can no longer be kept."
+    "ACCOUNT_DELETION_DUE": "The 30 days are up, so this account is being deleted and can no longer be kept.",
+    "PLANT_CHAT_DAILY_LIMIT": "You've used today's 40 messages. Chat opens again at midnight.",
+    "PLANT_CHAT_NOT_ALLOWED": "Plant chat isn't available on your account.",
+    "PLANT_CHAT_NOT_FOUND": "This chat couldn't be found.",
+    "PLANT_CHAT_PROPOSAL_NOT_FOUND": "This suggestion couldn't be found.",
+    "PLANT_CHAT_DATE_OUT_OF_RANGE": "Pick a date from today up to a year ahead.",
+    "PLANT_CHAT_EMPTY": "Write something or add a photo first.",
+    "PLANT_CHAT_SAVE_FAILED": "That couldn't be saved. Please try again.",
+    "PLANT_ENDED": "This plant has ended, so nothing new can be added.",
+    "MEDIA_NOT_FOUND": "A photo couldn't be found. Please add it again."
   },
   "nav": {
     "label": "Main",
@@ -906,6 +915,40 @@
       "title": "Update Budtale",
       "body": "This version of Budtale is too old to keep working. Update it from Google Play to carry on; your garden is safe.",
       "button": "Update"
+    }
+  },
+  "plantChat": {
+    "placeholder": "Ask about this plant…",
+    "send": "Send",
+    "addPhoto": "Add a photo",
+    "removePhoto": "Remove photo",
+    "photoLimit": "Up to {{count}} photos per message",
+    "yourPhoto": "Your photo",
+    "thinking": "Thinking…",
+    "empty": "Ask anything about this plant. Add a photo if you can.",
+    "readOnly": "This chat can be read but not continued.",
+    "disclaimer": "AI advice, can be wrong. Check labels before using any chemical.",
+    "card": {
+      "kind": {
+        "REMINDER": "Reminder",
+        "STORY_ENTRY": "Story entry",
+        "DIAGNOSIS": "Diagnosis"
+      },
+      "accept": {
+        "REMINDER": "Add reminder",
+        "STORY_ENTRY": "Add to story",
+        "DIAGNOSIS": "Save diagnosis"
+      },
+      "done": {
+        "REMINDER": "Reminder added",
+        "STORY_ENTRY": "Added to the story",
+        "DIAGNOSIS": "Diagnosis saved"
+      },
+      "change": "Change",
+      "no": "No",
+      "dismissed": "Dismissed",
+      "title": "Title",
+      "date": "Date"
     }
   }
 }

@@ -7,6 +7,7 @@ import { PlantDetailScreen, SeasonReviewScreen } from '../features/biography';
 import { DashboardScreen } from '../features/dashboard';
 import { LogMomentScreen } from '../features/journal';
 import { PlantFormScreen, PlantListScreen } from '../features/plants';
+import { PlantChatScreen } from '../features/plant-chat';
 import { GardenScreen, LanguageScreen, ProfileScreen, RegionScreen } from '../features/profile';
 import { DiagnoseResultScreen, IdentifyResultScreen, ScanScreen, ScanStateProvider } from '../features/scan';
 import { TasksScreen } from '../features/tasks';
@@ -54,6 +55,8 @@ export function AppRoutes() {
         <Route path="/plants/:id/tasks" element={app(<TasksScreen />)} />
         <Route path="/plants/:id/log" element={app(<LogMomentScreen />)} />
         <Route path="/plants/:id/season" element={app(<SeasonReviewScreen />)} />
+        <Route path="/plants/:id/chat" element={app(<PlantChatScreen />)} />
+        <Route path="/plants/:id/chat/:chatId" element={app(<PlantChatScreen />)} />
         <Route path="/tasks" element={app(<TasksScreen />)} />
         <Route path="/crops" element={app(<CropsScreen />)} />
         <Route path="/crops/:cropId" element={app(<CropDetailScreen />)} />

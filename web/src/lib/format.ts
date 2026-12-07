@@ -22,3 +22,7 @@ export const istHour = (at: Date): number =>
 /** "Mar", a short month name in India time. */
 export const monthShort = (iso: string, lang: string) =>
   new Date(iso).toLocaleDateString(locale(lang), { month: 'short', timeZone: 'Asia/Kolkata' });
+
+/** "Mon, 14 Dec", a calendar day ("2026-12-14") with its weekday, read as a day in India. */
+export const dayWithWeekday = (day: string, lang: string) =>
+  new Date(`${day}T12:00:00+05:30`).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });

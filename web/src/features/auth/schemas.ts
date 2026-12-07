@@ -30,6 +30,8 @@ export const userSchema = z.object({
   /** Reminder times, minutes after midnight IST; null = off. Sessions saved before reminders existed get the server's defaults. */
   reminder_morning_min: z.number().int().nullable().default(420),
   reminder_evening_min: z.number().int().nullable().default(1080),
+  /** Paid or allow-listed features the server turned on; older servers and saved sessions have none. */
+  features: z.object({ plant_chat: z.boolean() }).default({ plant_chat: false }),
 });
 export type User = z.infer<typeof userSchema>;
 

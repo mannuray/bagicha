@@ -27,6 +27,13 @@ export const staleAfter = {
       : [queryKeys.tasks.mineAll],
   /** A scan diagnosis saved for a plant (an entry and maybe a follow-up task). */
   diagnosis: (plantId: string): QueryKey[] => [queryKeys.plants.tasks(plantId), queryKeys.plants.timelineAll(plantId), queryKeys.tasks.mineAll, queryKeys.diagnoses.recent],
+  /** A plant chat card accepted: a reminder is a task, a story card a journal entry, a diagnosis both lists. */
+  chatCard: (kind: 'REMINDER' | 'STORY_ENTRY' | 'DIAGNOSIS', plantId: string): QueryKey[] =>
+    kind === 'REMINDER'
+      ? staleAfter.taskChange(plantId)
+      : kind === 'STORY_ENTRY'
+        ? staleAfter.journalWrite(plantId)
+        : [...staleAfter.journalWrite(plantId), queryKeys.diagnoses.recent],
   /** The user's district or region changed: the season guide and crop calendar follow the region. */
   regionChange: (): QueryKey[] => [queryKeys.guide, queryKeys.crops.calendar],
   /** A garden place added. */

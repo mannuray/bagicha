@@ -44,6 +44,7 @@ export const testUser = (over: Partial<User> = {}): User => ({
   deletion_due_at: null,
   reminder_morning_min: 420,
   reminder_evening_min: 1080,
+  features: { plant_chat: false },
   ...over,
 });
 
