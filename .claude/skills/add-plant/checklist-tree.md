@@ -7,16 +7,15 @@ New family or improving an existing one — do each that applies, in order.
    (whole words people type; the first type in file order that matches wins,
    so check "ber" vs "mulberry"-style clashes) and `life` (first fruit,
    productive years, lifespan in months; `note_key` + a
-   `web/src/locales/en.json` note if needed).
+   `web/src/locales/en.json` note if needed) and, only if the fruiting year
+   doesn't start in January, `cycle_start_month` (1–12).
 2. **Add-tree entries** — `backend/src/modules/catalogue/seed/fruit-plants.seed.ts`:
    the plain entry (`key` = family) and varieties (`key` = `family:Variety`),
    Hindi names in `languages.hi`, `regions` (lower-case clusters where it is
    grown). Keys never change; to take one out, set `status: 'RETIRED'`.
 3. **Push** the catalogue after the commit (docs/deploy.md); the API picks it
    up within a minute.
-4. **Cycle start month** (only if the fruiting year isn't Jan) —
-   `backend/src/modules/plant-ledger/domain/species-config.ts`.
-5. **Care** — after the owner's yes on the review table:
+4. **Care** — after the owner's yes on the review table:
    - `backend/src/modules/catalogue/seed/tree-care/<family>.seed.ts` exporting a
      `FamilyCare` (types in `catalogue/domain/tree-care.ts`): `grownIn` = the
      catalogue's regions (upper-case), one `RegionCare` per grown region or an
@@ -34,12 +33,12 @@ New family or improving an existing one — do each that applies, in order.
      by whole years). Phases are calendar only. Steps tied to a sign
      ("once flowers appear") are `conditional`. Bahar and pruning choices
      (`FROM_CHOICE`) are not evaluated yet and show on the plant page only.
-6. **Keep the verified table** in `docs/plant-care/<family>.md` (sources per
+5. **Keep the verified table** in `docs/plant-care/<family>.md` (sources per
    row, what the check changed); the care file cites it.
-7. **Spot-check spec** — `seed/tree-care/<family>.seed.spec.ts`: 3 checks copied from the
+6. **Spot-check spec** — `seed/tree-care/<family>.seed.spec.ts`: 3 checks copied from the
    approved table (one reminder per timing group: exact title and window).
-8. **Prove**:
+7. **Prove**:
    - `cd backend && npx jest src/modules/plant-ledger src/modules/plants src/modules/seasonal`
    - `cd backend && npx jest -c test/jest-e2e.json tree-care catalogue`
    - `npm run lint` and `node scripts/check-module-imports.js`
-9. **Commit** `feat(care): <family> care (reviewed)`.
+8. **Commit** `feat(care): <family> care (reviewed)`.
