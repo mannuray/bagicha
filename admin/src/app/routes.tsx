@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import { AuditScreen } from '../screens/AuditScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { UserDetailScreen } from '../screens/UserDetailScreen';
@@ -20,6 +21,7 @@ export function AppRoutes() {
         <Route index element={<DashboardScreen />} />
         <Route path="users" element={<UsersScreen />} />
         <Route path="users/:userId" element={<UserDetailScreen />} />
+        <Route path="audit" element={<AuditScreen />} />
       </Route>
     </Routes>
   );
