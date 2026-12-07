@@ -152,6 +152,18 @@ export class UserRepository {
     });
   }
 
+  /** Records that the app loaded this account: at most once an hour, one conditional write. */
+  async touchLastSeen(userId: string, now: Date): Promise<void> {
+    const hourAgo = new Date(now.getTime() - 3_600_000);
+    await this.prisma.user.updateMany({
+      where: {
+        id: userId,
+        OR: [{ last_seen_at: null }, { last_seen_at: { lt: hourAgo } }],
+      },
+      data: { last_seen_at: now },
+    });
+  }
+
   /** Sets the plant chat flag; null when there is no such account. */
   async setPlantChatAccess(
     userId: string,

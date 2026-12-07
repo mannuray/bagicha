@@ -249,7 +249,7 @@ model User {
   phone_number          String?          @unique
   /// Google's permanent account id (the token's `sub`). Null only for accounts from before Google sign-in, which can't be signed in to until claimed by email.
   google_sub            String?          @unique
-  /// Google account email, refreshed on each sign-in. Shown only to the user themselves; never logged.
+  /// Google account email, refreshed on each sign-in. Shown to the user themselves and in the admin console; never logged.
   email                 String?
   /// Bumped on sign-out: tokens carrying an older version stop working.
   token_version         Int              @default(0)
@@ -279,6 +279,8 @@ model User {
   reminder_morning_min  Int?             @default(420) @db.SmallInt
   /// Evening reminder time, minutes after midnight IST (15:00–21:45, 15-minute steps); null = off.
   reminder_evening_min  Int?             @default(1080) @db.SmallInt
+  /// When the app last loaded this account (GET /user/me), at most hourly. Admin console only; never shown to the gardener.
+  last_seen_at          DateTime?
   created_at            DateTime         @default(now())
   updated_at            DateTime         @updatedAt
 
@@ -297,6 +299,7 @@ model User {
   @@index([deletion_due_at])
   @@index([reminder_morning_min])
   @@index([reminder_evening_min])
+  @@index([last_seen_at])
   @@map("users")
 }
 

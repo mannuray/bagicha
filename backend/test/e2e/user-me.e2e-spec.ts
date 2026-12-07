@@ -59,6 +59,39 @@ describe('GET /user/me', () => {
     expect(res.body.data.deletion_due_at).toBe(due.toISOString());
   });
 
+  it('records when the gardener was last seen', async () => {
+    await me();
+    const row = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    expect(row.last_seen_at).toBeInstanceOf(Date);
+  });
+
+  it('updates last seen at most once an hour', async () => {
+    const recent = new Date(Date.now() - 30 * 60_000);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { last_seen_at: recent },
+    });
+    await me();
+    expect(
+      (await prisma.user.findUniqueOrThrow({ where: { id: user.id } }))
+        .last_seen_at,
+    ).toEqual(recent);
+    const old = new Date(Date.now() - 2 * 3_600_000);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { last_seen_at: old },
+    });
+    await me();
+    const after = (
+      await prisma.user.findUniqueOrThrow({ where: { id: user.id } })
+    ).last_seen_at as Date;
+    expect(after.getTime()).toBeGreaterThan(old.getTime());
+  });
+
+  it('does not show last seen to the gardener', async () => {
+    expect((await me()).body.data).not.toHaveProperty('last_seen_at');
+  });
+
   it('refuses without a valid token', async () => {
     expect((await me('junk')).status).toBe(401);
   });

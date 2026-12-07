@@ -6,16 +6,19 @@ import { UserRepository } from './user.repository';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { type UserView } from './user-view';
 import { UserViews } from './user-views';
+import { Clock } from '../../common/time';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly users: UserRepository,
     private readonly views: UserViews,
+    private readonly clock: Clock,
   ) {}
 
   /** The signed-in user as the app sees them; the app reloads it to pick up changes made elsewhere. */
-  me(user: User): UserView {
+  async me(user: User): Promise<UserView> {
+    await this.users.touchLastSeen(user.id, this.clock.now());
     return this.views.of(user);
   }
 
