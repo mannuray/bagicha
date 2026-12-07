@@ -18,7 +18,7 @@ import { AdminAuthService } from './admin-auth.service';
 import { AdminUsersService } from './admin-users.service';
 import { ADMIN_JWT, type AuthedAdminRequest } from './admin-token';
 import { AdminLoginDto } from './dto/admin-login.dto';
-import { FindUsersQueryDto } from './dto/find-users.dto';
+import { SearchUsersQueryDto } from './dto/search-users.dto';
 import { SetPlantChatDto } from './dto/set-plant-chat.dto';
 
 @Controller('admin/auth')
@@ -39,10 +39,26 @@ export class AdminAuthController {
 export class AdminUsersController {
   constructor(private readonly users: AdminUsersService) {}
 
-  /** App accounts with this email (any letter case). */
+  /** Gardeners whose email or name contains `q`, newest first, 20 a page. */
   @Get()
-  find(@Query() query: FindUsersQueryDto) {
-    return this.users.findByEmail(query.email);
+  search(@Query() query: SearchUsersQueryDto) {
+    return this.users.search(query.q, query);
+  }
+
+  /** One gardener's admin page. */
+  @Get(':userId')
+  detail(@Param('userId', ParseUUIDPipe) userId: string) {
+    return this.users.detail(userId);
+  }
+
+  /** Ends every sign-in of the gardener's account. */
+  @Post(':userId/sign-out')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async signOut(
+    @Request() req: AuthedAdminRequest,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): Promise<void> {
+    await this.users.signOut(req.user.id, userId);
   }
 
   /** Turns plant chat on or off for one account. */

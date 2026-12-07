@@ -4,7 +4,13 @@ import request from 'supertest';
 import { hashPassword } from '../../src/modules/admin/admin-password';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { createTestApp } from './app';
-import { clearRateLimitKeys, resetDb, seedUser, tokenFor } from './fixtures';
+import {
+  clearRateLimitKeys,
+  resetDb,
+  seedPlant,
+  seedUser,
+  tokenFor,
+} from './fixtures';
 
 const PASSWORD = 'a long test password';
 
@@ -91,7 +97,7 @@ describe('admin API', () => {
     it('refuses an app user token on the admin API', async () => {
       const res = await http()
         .get('/api/v1/admin/users')
-        .query({ email: 'mali@example.test' })
+        .query({ q: 'mali' })
         .set('Authorization', `Bearer ${tokenFor(app, gardener)}`);
       expect(res.status).toBe(401);
     });
@@ -105,9 +111,7 @@ describe('admin API', () => {
     });
 
     it('refuses the admin API with no token', async () => {
-      const res = await http()
-        .get('/api/v1/admin/users')
-        .query({ email: 'mali@example.test' });
+      const res = await http().get('/api/v1/admin/users').query({ q: 'mali' });
       expect(res.status).toBe(401);
     });
 
@@ -116,45 +120,189 @@ describe('admin API', () => {
       await prisma.admin.delete({ where: { id: admin.id } });
       const res = await http()
         .get('/api/v1/admin/users')
-        .query({ email: 'mali@example.test' })
+        .query({ q: 'mali' })
         .set('Authorization', `Bearer ${token}`);
       expect(res.status).toBe(401);
     });
   });
 
-  describe('finding a gardener', () => {
-    it('finds accounts by email, any letter case, with their plant chat state', async () => {
-      const res = await http()
+  describe('finding gardeners', () => {
+    const ROW_KEYS = [
+      'created_at',
+      'district',
+      'email',
+      'id',
+      'last_seen_at',
+      'name',
+      'plant_chat',
+    ];
+    const list = async (query: Record<string, string | number> = {}) =>
+      http()
         .get('/api/v1/admin/users')
-        .query({ email: 'mali@example.test' })
+        .query(query)
         .set('Authorization', `Bearer ${await adminToken()}`);
+
+    it('lists everyone newest first, 20 a page, as rows with only the listed fields', async () => {
+      const older = await seedUser(prisma, {
+        created_at: new Date('2026-01-01T00:00:00Z'),
+      });
+      const res = await list();
       expect(res.status).toBe(200);
-      expect(res.body.data).toEqual({
-        items: [
-          {
-            id: gardener.id,
-            email: 'Mali@Example.test',
-            name: 'Test Gardener',
-            plant_chat: false,
-            created_at: gardener.created_at.toISOString(),
-          },
-        ],
+      expect(res.body.data.map((u: { id: string }) => u.id)).toEqual([
+        gardener.id,
+        older.id,
+      ]);
+      expect(res.body.pagination).toMatchObject({
+        page: 1,
+        page_size: 20,
+        total_items: 2,
+      });
+      expect(Object.keys(res.body.data[0]).sort()).toEqual(ROW_KEYS);
+      expect(res.body.data[0]).toMatchObject({
+        id: gardener.id,
+        email: 'Mali@Example.test',
+        name: 'Test Gardener',
+        district: 'Patna',
+        plant_chat: false,
+        last_seen_at: null,
       });
     });
 
-    it('returns no items for an email nobody has', async () => {
-      const res = await http()
-        .get('/api/v1/admin/users')
-        .query({ email: 'nobody@example.test' })
-        .set('Authorization', `Bearer ${await adminToken()}`);
-      expect(res.body.data).toEqual({ items: [] });
+    it('matches part of the email or the name, any letter case', async () => {
+      const byName = await seedUser(prisma, {
+        name: 'Mali Ram',
+        email: 'ram@example.test',
+      });
+      await seedUser(prisma, { name: 'Sita', email: 'sita@example.test' });
+      const res = await list({ q: 'mali' });
+      expect(res.body.data.map((u: { id: string }) => u.id).sort()).toEqual(
+        [gardener.id, byName.id].sort(),
+      );
     });
 
-    it('requires an email to search by', async () => {
-      const res = await http()
-        .get('/api/v1/admin/users')
+    it('treats % and _ in the search as plain characters', async () => {
+      const shade = await seedUser(prisma, { name: '50% Shade' });
+      await seedUser(prisma, { name: '500 Roses' });
+      const res = await list({ q: '50%' });
+      expect(res.body.data.map((u: { id: string }) => u.id)).toEqual([
+        shade.id,
+      ]);
+    });
+
+    it('answers an empty page past the end, with the right totals', async () => {
+      const res = await list({ page: 99 });
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([]);
+      expect(res.body.pagination).toMatchObject({
+        total_items: 1,
+        has_next: false,
+      });
+    });
+
+    it('lists an old account with no email and no name', async () => {
+      const old = await seedUser(prisma, { email: null, name: null });
+      const res = await list();
+      expect(res.body.data).toContainEqual(
+        expect.objectContaining({ id: old.id, email: null, name: null }),
+      );
+    });
+  });
+
+  describe('one gardener', () => {
+    const DETAIL_KEYS = [
+      'created_at',
+      'deletion_due_at',
+      'district',
+      'email',
+      'id',
+      'last_seen_at',
+      'name',
+      'plant_chat',
+      'plants_ended',
+      'plants_growing',
+      'premium_expires_at',
+      'region_cluster',
+      'subscription_tier',
+    ];
+    const open = async (id: string) =>
+      http()
+        .get(`/api/v1/admin/users/${id}`)
         .set('Authorization', `Bearer ${await adminToken()}`);
-      expect(res.status).toBe(422);
+
+    it('shows the account with its plant counts and nothing private', async () => {
+      await seedPlant(prisma, gardener.id);
+      await seedPlant(prisma, gardener.id);
+      await seedPlant(prisma, gardener.id, {
+        ended_at: new Date(),
+        end_reason: 'WEATHER',
+      });
+      const res = await open(gardener.id);
+      expect(res.status).toBe(200);
+      expect(Object.keys(res.body.data).sort()).toEqual(DETAIL_KEYS);
+      expect(res.body.data).toMatchObject({
+        id: gardener.id,
+        plants_growing: 2,
+        plants_ended: 1,
+        subscription_tier: 'FREE',
+        deletion_due_at: null,
+      });
+    });
+
+    it('answers 400 for an id that is not a UUID and 404 for an unknown one', async () => {
+      expect((await open('not-a-uuid')).status).toBe(400);
+      const res = await open('00000000-0000-4000-8000-000000000000');
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe('USER_NOT_FOUND');
+    });
+
+    it('is closed to app user tokens', async () => {
+      const res = await http()
+        .get(`/api/v1/admin/users/${gardener.id}`)
+        .set('Authorization', `Bearer ${tokenFor(app, gardener)}`);
+      expect(res.status).toBe(401);
+    });
+  });
+
+  describe('signing a gardener out everywhere', () => {
+    const signOut = async (id: string) =>
+      http()
+        .post(`/api/v1/admin/users/${id}/sign-out`)
+        .set('Authorization', `Bearer ${await adminToken()}`);
+
+    it('ends every sign-in of the account and records it', async () => {
+      const token = tokenFor(app, gardener);
+      const res = await signOut(gardener.id);
+      expect(res.status).toBe(204);
+      const after = await http()
+        .patch('/api/v1/user/profile')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ district: 'Patna' });
+      expect(after.status).toBe(401);
+      const events = await prisma.auditEvent.findMany({
+        where: { action: 'ADMIN_SIGNED_OUT_USER' },
+      });
+      expect(events).toEqual([
+        expect.objectContaining({
+          actor_user_id: null,
+          target_type: 'user',
+          target_id: gardener.id,
+          snapshot: { admin_id: admin.id },
+        }),
+      ]);
+    });
+
+    it('answers 400 for a bad id and 404 for an unknown one', async () => {
+      expect((await signOut('not-a-uuid')).status).toBe(400);
+      const res = await signOut('00000000-0000-4000-8000-000000000000');
+      expect(res.status).toBe(404);
+      expect(res.body.error.code).toBe('USER_NOT_FOUND');
+    });
+
+    it('is closed to app user tokens', async () => {
+      const res = await http()
+        .post(`/api/v1/admin/users/${gardener.id}/sign-out`)
+        .set('Authorization', `Bearer ${tokenFor(app, gardener)}`);
+      expect(res.status).toBe(401);
     });
   });
 
@@ -171,6 +319,7 @@ describe('admin API', () => {
       expect(res.body.data).toMatchObject({
         id: gardener.id,
         plant_chat: true,
+        plants_growing: 0,
       });
 
       const profile = await http()

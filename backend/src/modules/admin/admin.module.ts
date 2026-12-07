@@ -7,6 +7,7 @@ import { ADMIN_JWT_SERVICE, AdminAuthService } from './admin-auth.service';
 import { AdminAuthController, AdminUsersController } from './admin.controller';
 import { AdminJwtStrategy } from './admin-jwt.strategy';
 import { AdminRepository } from './admin.repository';
+import { AdminInsightsRepository } from './admin-insights.repository';
 import { AdminUsersService } from './admin-users.service';
 import { ADMIN_TOKEN_TTL } from './admin-token';
 
@@ -15,6 +16,7 @@ import { ADMIN_TOKEN_TTL } from './admin-token';
   controllers: [AdminAuthController, AdminUsersController],
   providers: [
     AdminRepository,
+    AdminInsightsRepository,
     AdminAuthService,
     AdminUsersService,
     AdminJwtStrategy,

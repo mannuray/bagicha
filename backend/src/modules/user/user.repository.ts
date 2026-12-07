@@ -3,6 +3,12 @@ import { Prisma, SubscriptionTier, User } from '@prisma/client';
 import { Tx } from '../../common/prisma/transaction';
 import { isUniqueViolation } from '../../common/prisma/unique-violation';
 import { PrismaService } from '../../prisma/prisma.service';
+import {
+  toPage,
+  toSkipTake,
+  type Page,
+  type PageQuery,
+} from '../../common/pagination';
 
 /** What a Google sign-in tells us about a new account (the auth module's GoogleIdentity fits it). */
 export interface NewGoogleAccount {
@@ -93,15 +99,19 @@ export class UserRepository {
     });
   }
 
-  /** Signs the user out everywhere; their phones stop getting reminders too. */
-  async bumpTokenVersion(userId: string): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+  /**
+   * Signs the user out everywhere; their phones stop getting reminders too.
+   * Pass `tx` to commit it with other writes (an admin's audit entry).
+   */
+  async bumpTokenVersion(userId: string, tx?: Tx): Promise<void> {
+    const work = async (db: Tx) => {
+      await db.user.update({
         where: { id: userId },
         data: { token_version: { increment: 1 } },
-      }),
-      this.prisma.pushDevice.deleteMany({ where: { user_id: userId } }),
-    ]);
+      });
+      await db.pushDevice.deleteMany({ where: { user_id: userId } });
+    };
+    await (tx ? work(tx) : this.prisma.$transaction(work));
   }
 
   /**
@@ -143,13 +153,33 @@ export class UserRepository {
     return count === 0 ? null : this.findById(userId);
   }
 
-  /** Accounts with this email, any letter case (an email isn't unique across accounts). At most 20. */
-  findByEmail(email: string): Promise<User[]> {
-    return this.prisma.user.findMany({
-      where: { email: { equals: email.trim(), mode: 'insensitive' } },
-      orderBy: { created_at: 'asc' },
-      take: 20,
-    });
+  /**
+   * Accounts whose email or name contains `q` (any letter case; `%` and `_`
+   * match themselves), newest first. No `q` = everyone.
+   */
+  async searchPage(
+    q: string | undefined,
+    page: PageQuery,
+  ): Promise<Page<User>> {
+    // Prisma passes `contains` to ILIKE as is: escape its wildcards (and the escape character).
+    const text = q?.replace(/[\\%_]/g, '\\$&');
+    const where: Prisma.UserWhereInput = text
+      ? {
+          OR: [
+            { email: { contains: text, mode: 'insensitive' } },
+            { name: { contains: text, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+    const [items, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        orderBy: [{ created_at: 'desc' }, { id: 'asc' }],
+        ...toSkipTake(page),
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    return toPage(items, total, page);
   }
 
   /** Records that the app loaded this account: at most once an hour, one conditional write. */
