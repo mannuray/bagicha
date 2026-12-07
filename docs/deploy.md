@@ -133,8 +133,10 @@ Admins are separate from app users: email and password, admin API only (`/api/v1
 
 1. The owner runs `npm run admin:hash` in `backend/`. It asks for the password twice (hidden, at least 12 characters) and prints only a hash (`scrypt$...`).
 2. Insert the row in Neon: `INSERT INTO admins (id, email, password_hash) VALUES (gen_random_uuid()::text, '<email, lower-case>', '<hash>');`
-3. Sign in: `POST /api/v1/admin/auth/login` with `{ "email", "password" }` gives `access_token`.
-4. With `Authorization: Bearer <token>`: `GET /api/v1/admin/users?email=<gardener's Google email>` finds the account; `PUT /api/v1/admin/users/<id>/plant-chat` with `{ "enabled": true }` (or `false`) turns plant chat on or off. Each change lands in `audit_events` as `PLANT_CHAT_ACCESS_CHANGED`. The server applies it at once; the app shows or hides the chat buttons after the gardener signs in again or saves their profile (it doesn't refresh the session on its own yet).
+3. Sign in at the admin console, **https://budtale-admin.vercel.app** (not linked from anywhere, `noindex`). It shows the dashboard, finds gardeners by email or name, opens one gardener's page (plant chat switch, "Sign out everywhere") and the admin audit log. Every change lands in `audit_events` (`PLANT_CHAT_ACCESS_CHANGED`, `ADMIN_SIGNED_OUT_USER`, and `ADMIN_SIGNED_IN` for each sign-in). The app picks up a plant chat change the next time the gardener opens it or comes back to it.
+4. The same API without the console: `POST /api/v1/admin/auth/login` with `{ "email", "password" }` gives `access_token`; with `Authorization: Bearer <token>`, `GET /api/v1/admin/users?q=<part of email or name>` finds accounts and `PUT /api/v1/admin/users/<id>/plant-chat` with `{ "enabled": true }` (or `false`) switches plant chat.
+
+**Deploying the console.** `cd admin && vercel deploy --prod --scope ray-play-labs` (Vercel project `budtale-admin`; the first run creates it). It builds against the live API from `admin/.env.production`. Its headers (CSP, `frame-ancestors 'none'`, `X-Robots-Tag: noindex`) are in `admin/vercel.json`. One time only, the owner adds `https://budtale-admin.vercel.app` to `WEB_ORIGINS` on Render (comma-separated, next to the app's address); until then the browser blocks the console's requests. The console needs the backend with migration `20261208100000_user_last_seen`.
 
 To remove an admin, delete the row: their token stops working at once.
 
