@@ -205,6 +205,7 @@ enum TaskSource {
   AI_DIAGNOSIS
   TREE_CARE
   WEATHER
+  AI_CHAT
 }
 
 enum DiagnosisSubjectType {
@@ -289,6 +290,7 @@ model User {
   garden_places         GardenPlace[]
   push_devices          PushDevice[]
   reminder_sends        ReminderSend[]
+  plant_chats           PlantChat[]
 
   @@index([deletion_due_at])
   @@index([reminder_morning_min])
@@ -364,6 +366,7 @@ model Plant {
   personalized_overlays PersonalizedOverlay[]
   diagnosis_sessions    DiagnosisSession[]
   diagnosis_outcomes    DiagnosisOutcome[]
+  plant_chats           PlantChat[]
 
   @@index([user_id])
   @@index([user_id, ended_at])
@@ -944,4 +947,75 @@ model ReminderSend {
   @@id([user_id, slot, ist_date])
   @@index([created_at])
   @@map("reminder_sends")
+}
+
+enum PlantChatRole {
+  USER
+  ASSISTANT
+}
+
+enum PlantChatProposalKind {
+  REMINDER
+  STORY_ENTRY
+  DIAGNOSIS
+}
+
+enum PlantChatProposalStatus {
+  PENDING
+  ACCEPTED
+  DISMISSED
+}
+
+/// A gardener's AI chat about one plant (docs/superpowers/specs/2026-12-07-plant-chat-design.md).
+model PlantChat {
+  id         String   @id @default(uuid())
+  user_id    String
+  plant_id   String   @map("tree_id")
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user      User                @relation(fields: [user_id], references: [id])
+  plant     Plant               @relation(fields: [plant_id], references: [id], onDelete: Cascade)
+  turns     PlantChatTurn[]
+  proposals PlantChatProposal[]
+
+  @@index([plant_id, updated_at])
+  @@index([user_id])
+  @@map("plant_chats")
+}
+
+model PlantChatTurn {
+  id         String        @id @default(uuid())
+  chat_id    String
+  role       PlantChatRole
+  text       String
+  /// Keys of the gardener's chat/ uploads sent with this turn.
+  photo_keys String[]      @default([])
+  created_at DateTime      @default(now())
+
+  chat      PlantChat           @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  proposals PlantChatProposal[]
+
+  @@index([chat_id, created_at])
+  @@map("plant_chat_turns")
+}
+
+/// Something the AI suggested saving; nothing is written until the gardener accepts.
+model PlantChatProposal {
+  id         String                  @id @default(uuid())
+  chat_id    String
+  turn_id    String
+  kind       PlantChatProposalKind
+  payload    Json
+  status     PlantChatProposalStatus @default(PENDING)
+  /// The task, journal entry or diagnosis outcome the accept created.
+  result_id  String?
+  decided_at DateTime?
+  created_at DateTime                @default(now())
+
+  chat PlantChat     @relation(fields: [chat_id], references: [id], onDelete: Cascade)
+  turn PlantChatTurn @relation(fields: [turn_id], references: [id], onDelete: Cascade)
+
+  @@index([chat_id])
+  @@map("plant_chat_proposals")
 }

@@ -5,6 +5,7 @@ export const MEDIA_PREFIXES = {
   vision: 'vision',
   journal: 'journal',
   avatar: 'avatars',
+  chat: 'chat',
 } as const;
 
 export type MediaKind = keyof typeof MEDIA_PREFIXES;

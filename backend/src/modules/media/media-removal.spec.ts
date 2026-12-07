@@ -45,6 +45,7 @@ describe('MediaService.removeOwnerMedia', () => {
     await expect(service().removeOwnerMedia('u1')).resolves.toBe(2);
     expect(listObjectsV2.mock.calls.map((c) => c[1]).sort()).toEqual([
       'avatars/u1/',
+      'chat/u1/',
       'journal/u1/',
       'posts/u1/',
       'vision/u1/',

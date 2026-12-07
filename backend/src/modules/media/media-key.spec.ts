@@ -11,6 +11,14 @@ describe('parseMediaKey', () => {
     });
   });
 
+  it('parses a plant-chat photo key', () => {
+    expect(parseMediaKey(`chat/u1/${FILE}`)).toEqual({
+      kind: 'chat',
+      ownerId: 'u1',
+      file: FILE,
+    });
+  });
+
   it('maps the posts prefix to the post kind', () => {
     expect(parseMediaKey(`posts/u1/${FILE}`)?.kind).toBe('post');
   });

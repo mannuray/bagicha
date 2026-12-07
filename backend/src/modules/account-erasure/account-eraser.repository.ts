@@ -95,6 +95,10 @@ export class AccountEraserRepository {
       })
     ).map((o) => o.id);
 
+    // Plant chats: cards and turns go with their chat (cascade).
+    await tx.plantChat.deleteMany({
+      where: { OR: [{ user_id: userId }, { plant_id: { in: plantIds } }] },
+    });
     await tx.task.deleteMany({
       where: {
         OR: [

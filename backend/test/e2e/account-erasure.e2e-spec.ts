@@ -215,6 +215,38 @@ describe('account erasure (day 30)', () => {
     expect((await snap(seeded.unrelated.id)).reason).toBe('keep me');
   });
 
+  it('erases the account’s plant chats, their turns and cards, and leaves the other person’s', async () => {
+    const seedChat = async (user: User) => {
+      const plant = await seedPlant(prisma, user.id);
+      const chat = await prisma.plantChat.create({
+        data: { user_id: user.id, plant_id: plant.id },
+      });
+      const turn = await prisma.plantChatTurn.create({
+        data: { chat_id: chat.id, role: 'USER', text: 'Gum on the trunk' },
+      });
+      await prisma.plantChatProposal.create({
+        data: {
+          chat_id: chat.id,
+          turn_id: turn.id,
+          kind: 'REMINDER',
+          payload: { title: 'Check the wound' },
+        },
+      });
+      return chat;
+    };
+    await seedChat(alice);
+    const bobChat = await seedChat(bob);
+    await due(alice, new Date(Date.now() - DAY));
+
+    await erasure.run();
+
+    expect(
+      (await prisma.plantChat.findMany()).map((c) => c.id),
+    ).toEqual([bobChat.id]);
+    expect(await prisma.plantChatTurn.count()).toBe(1);
+    expect(await prisma.plantChatProposal.count()).toBe(1);
+  });
+
   it('leaves an account that was kept (nothing pending) untouched', async () => {
     await seedPlant(prisma, alice.id);
     await due(alice, null);
