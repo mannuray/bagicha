@@ -19,7 +19,7 @@ import { ErrorState, Icon, Loading, StatusBadge } from '../../ui';
 import { CropEntry } from './entries/CropEntry';
 import { FruitTypeEntry } from './entries/FruitTypeEntry';
 import { AdviceEntry, PerennialFlowerEntry, SeasonGuideEntry } from './entries/OtherEntries';
-import { kindFrom, KINDS, type CatalogueKind } from './kinds';
+import { isKind, KINDS, type CatalogueKind } from './kinds';
 
 /** How each kind is checked, titled and laid out. */
 const VIEWS: Record<CatalogueKind, { schema: z.ZodType; title: (entry: never, key: string) => string; render: (entry: never) => ReactNode }> = {
@@ -38,8 +38,11 @@ const VIEWS: Record<CatalogueKind, { schema: z.ZodType; title: (entry: never, ke
 /** One catalogue entry, laid out for reading. Read-only. */
 export function EntryScreen() {
   const params = useParams();
-  const kind = kindFrom(params.kind);
-  const key = params.key ?? '';
+  if (!isKind(params.kind)) return <ErrorState message="No such catalogue entry" />;
+  return <Entry kind={params.kind} entryKey={params.key ?? ''} />;
+}
+
+function Entry({ kind, entryKey: key }: { kind: CatalogueKind; entryKey: string }) {
   const api = useApi();
   const view = VIEWS[kind];
   const entry = useQuery({

@@ -38,6 +38,7 @@ export const cropEntrySchema = z.looseObject({
   germination_days: range,
   transplant_after_days: range.nullable(),
   days_to_first_harvest: range,
+  harvest_by_group: z.record(z.string(), range).optional(),
   harvest_span_days: z.number(),
   thin_after_days: z.number().nullable(),
   succession_every_days: z.number().nullable(),
@@ -48,7 +49,14 @@ export const cropEntrySchema = z.looseObject({
   scientific_name: z.string(),
   description: z.string(),
   sun: z.enum(['FULL', 'PARTIAL']),
-  hi: z.looseObject({ name: z.string().optional() }).optional(),
+  hi: z
+    .looseObject({
+      name: z.string().optional(),
+      description: z.string().optional(),
+      container: z.string().optional(),
+      plants_for_family_of_4: z.string().optional(),
+    })
+    .optional(),
   notes,
 });
 export type CropEntry = z.infer<typeof cropEntrySchema>;
@@ -92,7 +100,16 @@ export const fruitTypeEntrySchema = z.object({
       sources: z.array(z.string()),
       regions: regionsSchema,
       pendingRegions: z.array(z.string()).optional(),
-      kinds: z.array(z.looseObject({ key: z.string(), regions: regionsSchema })).optional(),
+      kinds: z
+        .array(
+          z.looseObject({
+            key: z.string(),
+            grownIn: z.array(z.string()),
+            regions: regionsSchema,
+            pendingRegions: z.array(z.string()).optional(),
+          }),
+        )
+        .optional(),
       status: catalogueStatusSchema,
     })
     .nullable(),

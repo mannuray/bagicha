@@ -14,3 +14,7 @@ export function kindFrom(value: string | null | undefined): CatalogueKind {
 }
 
 export const JOURNEY_WORDS = { NURSERY: 'Nursery', DIRECT: 'Direct', PLANT: 'Plant' } as const;
+
+export function isKind(value: string | undefined): value is CatalogueKind {
+  return KINDS.some((k) => k.kind === value);
+}

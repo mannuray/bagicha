@@ -166,4 +166,62 @@ describe('catalogue entry', () => {
     renderApp('/plants/crops/nope');
     expect(await screen.findByText('No such catalogue entry')).toBeInTheDocument();
   });
+
+  it('shows the Hindi wording, per-group harvest and the method words of a vegetable', async () => {
+    entryAt('crops', 'tomato', ok({
+      ...TOMATO,
+      entry: {
+        ...TOMATO.entry,
+        harvest_by_group: { PENINSULAR: [50, 70] },
+        method: { ...TOMATO.entry.method, material: 'seedlings' },
+        hi: { name: 'टमाटर', description: 'गर्मी की सब्ज़ी', container: '12 इंच का गमला', plants_for_family_of_4: '4 पौधे' },
+      },
+    }));
+    renderApp('/plants/crops/tomato');
+    expect(await screen.findByText('गर्मी की सब्ज़ी')).toBeInTheDocument();
+    expect(screen.getByText('12 इंच का गमला')).toBeInTheDocument();
+    expect(screen.getByText('4 पौधे')).toBeInTheDocument();
+    expect(screen.getByText('Peninsular: first harvest 50–70 days after sowing')).toBeInTheDocument();
+    expect(screen.getByText('Short name: nursery')).toBeInTheDocument();
+    expect(screen.getByText('Starts from: seedlings')).toBeInTheDocument();
+  });
+
+  it('shows Hindi season points', async () => {
+    const months = Array.from({ length: 12 }, (_, i) => ({ season: 'Winter', headline: `Tip ${i + 1}`, points: ['Water less'], hi: { headline: 'कम पानी', points: ['पानी कम दें'] } }));
+    entryAt('season-guide', 'NORTH_INDIA', ok({ key: 'NORTH_INDIA', kind: 'season-guide', status: 'APPROVED', readable: true, entry: { region: 'NORTH_INDIA', months, notes: null } }));
+    renderApp('/plants/season-guide/NORTH_INDIA');
+    expect((await screen.findAllByText('पानी कम दें')).length).toBe(12);
+  });
+
+  it('shows each care item with its dates', async () => {
+    entryAt('fruit-types', 'mango', ok(MANGO));
+    renderApp('/plants/fruit-types/mango');
+    const north = await screen.findByRole('region', { name: 'North India' });
+    expect(within(north).getByText('1 Jul – 31 Jul')).toBeInTheDocument();
+  });
+
+  it('shows where each kind of a fruit is grown and which regions still wait', async () => {
+    entryAt('fruit-types', 'citrus', ok({
+      ...MANGO,
+      key: 'citrus',
+      entry: {
+        ...MANGO.entry,
+        type: { ...MANGO.entry.type, key: 'citrus' },
+        care: {
+          family: 'citrus', sources: [], grownIn: [], regions: {}, status: 'APPROVED',
+          kinds: [{ key: 'lime', words: ['lime'], grownIn: ['NORTH_INDIA', 'WEST_INDIA'], regions: { NORTH_INDIA: { items: [], phases: [] } }, pendingRegions: ['WEST_INDIA'] }],
+        },
+      },
+    }));
+    renderApp('/plants/fruit-types/citrus');
+    const lime = await screen.findByRole('region', { name: 'Lime' });
+    expect(within(lime).getByText('Grown in: North India, West India')).toBeInTheDocument();
+    expect(within(lime).getByText('Waiting for reviewed care: West India')).toBeInTheDocument();
+  });
+
+  it('says there is no such entry for an unknown kind', async () => {
+    entryAt('crops', 'tomato', ok(TOMATO));
+    renderApp('/plants/bogus/tomato');
+    expect(await screen.findByText('No such catalogue entry')).toBeInTheDocument();
+  });
 });

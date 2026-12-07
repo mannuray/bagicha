@@ -15,6 +15,7 @@ export function CropEntry({ crop }: { crop: Crop }) {
         </Line>
         <Line>Family: {crop.family}</Line>
         <Line>{crop.description}</Line>
+        {crop.hi?.description && <Line>{crop.hi.description}</Line>}
         <Line>Sun: {crop.sun === 'FULL' ? 'Full sun, 6+ hours' : 'Part sun, 3–5 hours'}</Line>
         <Line>Also called: {crop.aliases.join(', ') || '—'}</Line>
         {crop.tags.length > 0 && <Line>Tags: {crop.tags.join(', ')}</Line>}
@@ -30,14 +31,28 @@ export function CropEntry({ crop }: { crop: Crop }) {
         <Line>
           {flower ? 'First flowers' : 'First harvest'} {span(crop.days_to_first_harvest)} days after sowing
         </Line>
+        {GROUPS.flatMap((g) => {
+          const days = crop.harvest_by_group?.[g.key];
+          return days
+            ? [
+                <Line key={g.key}>
+                  {g.label}: {flower ? 'first flowers' : 'first harvest'} {span(days)} days after sowing
+                </Line>,
+              ]
+            : [];
+        })}
         <Line>{flower ? 'Flowers' : 'Harvest'} for about {crop.harvest_span_days} days</Line>
         {crop.thin_after_days !== null && <Line>Thin {crop.thin_after_days} days after sowing</Line>}
         {crop.succession_every_days !== null && <Line>Sow again every {crop.succession_every_days} days</Line>}
       </Block>
       <Block title="How it is grown">
         <Line>{crop.method ? crop.method.label : 'Method missing from the catalogue'}</Line>
+        {crop.method && <Line>Short name: {crop.method.short}</Line>}
+        {crop.method?.material && <Line>Starts from: {crop.method.material}</Line>}
         <Line>For a family of 4: {crop.guide.plants_for_family_of_4}</Line>
+        {crop.hi?.plants_for_family_of_4 && <Line>{crop.hi.plants_for_family_of_4}</Line>}
         <Line>Container: {crop.guide.container}</Line>
+        {crop.hi?.container && <Line>{crop.hi.container}</Line>}
         <Line>Spacing: {span(crop.guide.spacing_cm)} cm</Line>
       </Block>
       <Block title="Care steps">

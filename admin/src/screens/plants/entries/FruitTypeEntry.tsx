@@ -3,6 +3,12 @@ import { MONTHS, MONTH_NAMES, humanize, span } from '../../../lib/words';
 import { StatusBadge } from '../../../ui';
 import { Block, Line, Notes } from './parts';
 
+/** "1 Jul – 31 Jul". */
+function dates(when: Extract<Anchor, { kind: 'CALENDAR' }>): string {
+  const day = ([month, d]: readonly [number, number]) => `${d} ${MONTHS[month - 1]}`;
+  return `${day(when.from)} – ${day(when.to)}`;
+}
+
 function offset(when: Exclude<Anchor, { kind: 'CALENDAR' }>): string {
   const after = when.kind === 'FROM_PLANTING' ? 'planting' : humanize(when.choice).toLowerCase();
   return `Days ${span([when.fromDays, when.toDays])} after ${after}`;
@@ -10,7 +16,10 @@ function offset(when: Exclude<Anchor, { kind: 'CALENDAR' }>): string {
 
 /** One region's care: calendar items by month, then those timed from planting. */
 function RegionCalendar({ name, items }: { name: string; items: TreeCareItem[] }) {
-  const byMonth = MONTHS.map((_, i) => items.filter((it) => it.when.kind === 'CALENDAR' && it.when.from[0] === i + 1));
+  const calendar = items.flatMap((it) => (it.when.kind === 'CALENDAR' ? [{ item: it, when: it.when }] : []));
+  const byMonth = MONTHS.map((_, i) =>
+    calendar.filter((c) => c.when.from[0] === i + 1).sort((a, b) => a.when.from[1] - b.when.from[1]),
+  );
   const timed = items.filter((it) => it.when.kind !== 'CALENDAR');
   return (
     <section aria-label={name} className="flex flex-col gap-2">
@@ -21,8 +30,11 @@ function RegionCalendar({ name, items }: { name: string; items: TreeCareItem[] }
             <div key={MONTHS[i]} className="contents">
               <dt className="font-label text-xs font-bold text-on-surface-variant">{MONTHS[i]}</dt>
               <dd className="flex flex-col font-body text-sm text-on-surface">
-                {list.map((it) => (
-                  <span key={it.key}>{it.title}</span>
+                {list.map(({ item, when }) => (
+                  <span key={item.key} className="flex flex-wrap gap-x-2">
+                    <span>{item.title}</span>
+                    <span className="text-on-surface-variant">{dates(when)}</span>
+                  </span>
                 ))}
               </dd>
             </div>
@@ -112,10 +124,14 @@ export function FruitTypeEntry({ fruit }: { fruit: FruitType }) {
             {care.status !== 'APPROVED' && <StatusBadge status={care.status} />}
             <Regions regions={care.regions} />
             {care.kinds?.map((kind) => (
-              <div key={kind.key} className="flex flex-col gap-2">
+              <section key={kind.key} aria-label={humanize(kind.key)} className="flex flex-col gap-2">
                 <h3 className="font-label text-sm font-bold text-primary">{humanize(kind.key)}</h3>
+                <Line>Grown in: {kind.grownIn.map(humanize).join(', ') || '—'}</Line>
                 <Regions regions={kind.regions} />
-              </div>
+                {kind.pendingRegions && kind.pendingRegions.length > 0 && (
+                  <Line>Waiting for reviewed care: {kind.pendingRegions.map(humanize).join(', ')}</Line>
+                )}
+              </section>
             ))}
             {care.pendingRegions && care.pendingRegions.length > 0 && (
               <Line>Waiting for reviewed care: {care.pendingRegions.map(humanize).join(', ')}</Line>

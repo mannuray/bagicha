@@ -51,6 +51,15 @@ export function SeasonGuideEntry({ guide }: { guide: Guide }) {
             ))}
           </ul>
           {month.hi?.headline && <Line>{month.hi.headline}</Line>}
+          {month.hi?.points && (
+            <ul className="list-disc pl-5">
+              {month.hi.points.map((p) => (
+                <li key={p} className="font-body text-sm text-on-surface">
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
         </Block>
       ))}
       <Notes notes={guide.notes} />
