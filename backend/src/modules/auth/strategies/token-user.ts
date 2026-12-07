@@ -8,6 +8,8 @@ import type { UserRepository } from '../../user';
 export interface TokenPayload {
   sub: string;
   tv?: number;
+  /** Only admin tokens carry an audience: an app route refuses any token that has one. */
+  aud?: string | string[];
 }
 
 export function jwtOptions(
@@ -27,6 +29,12 @@ export async function userForToken(
   users: UserRepository,
   payload: TokenPayload,
 ): Promise<User> {
+  if (payload.aud !== undefined) {
+    throw new UnauthorizedError(
+      'AUTH_WRONG_TOKEN',
+      'This token is not for the app',
+    );
+  }
   const user = await users.findById(payload.sub);
   if (!user) {
     throw new UnauthorizedError(

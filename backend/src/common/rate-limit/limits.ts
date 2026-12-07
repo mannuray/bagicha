@@ -3,6 +3,7 @@ const HOUR = 60 * MINUTE;
 
 export type RateLimitBucket =
   | 'auth'
+  | 'adminLogin'
   | 'ai'
   | 'chat'
   | 'upload'
@@ -22,6 +23,8 @@ export const RATE_LIMITS: Record<
   // is nothing to guess). Room for many phones behind one shared mobile-carrier address.
   // Behind a proxy, set Express 'trust proxy' so req.ip is the client.
   auth: { limit: 20, ttl: MINUTE },
+  // Admin email+password sign-in per IP: password guessing is the threat here.
+  adminLogin: { limit: 10, ttl: 15 * MINUTE },
   // Every AI provider call costs money.
   ai: { limit: 20, ttl: HOUR },
   // Plant chat: a back-and-forth needs more than `ai` allows; the daily cap (40) is enforced separately.

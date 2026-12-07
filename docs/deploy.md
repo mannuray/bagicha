@@ -127,6 +127,17 @@ In the Google Cloud project that also holds Firebase for `com.budtale.app`:
 5. Rebuild the APK and sign in on a phone.
 6. Later, once Google sign-in has worked for a while and no rollback is wanted: a separate release drops `phone_number` (back up the `users` table first; this can't be undone).
 
+### Admin accounts and plant chat access
+
+Admins are separate from app users: email and password, admin API only (`/api/v1/admin/...`), tokens last 8 hours. There is no endpoint that creates an admin.
+
+1. The owner runs `npm run admin:hash` in `backend/`. It asks for the password twice (hidden, at least 12 characters) and prints only a hash (`scrypt$...`).
+2. Insert the row in Neon: `INSERT INTO admins (id, email, password_hash) VALUES (gen_random_uuid()::text, '<email, lower-case>', '<hash>');`
+3. Sign in: `POST /api/v1/admin/auth/login` with `{ "email", "password" }` gives `access_token`.
+4. With `Authorization: Bearer <token>`: `GET /api/v1/admin/users?email=<gardener's Google email>` finds the account; `PUT /api/v1/admin/users/<id>/plant-chat` with `{ "enabled": true }` (or `false`) turns plant chat on or off. Each change lands in `audit_events` as `PLANT_CHAT_ACCESS_CHANGED`. The server applies it at once; the app shows or hides the chat buttons after the gardener signs in again or saves their profile (it doesn't refresh the session on its own yet).
+
+To remove an admin, delete the row: their token stops working at once.
+
 ## Check the deploy worked
 
 ```bash

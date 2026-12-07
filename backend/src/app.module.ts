@@ -21,6 +21,7 @@ import { MediaModule } from './modules/media/media.module';
 import { CommunityModule } from './modules/community/community.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { PlantChatModule } from './modules/plant-chat';
+import { AdminModule } from './modules/admin';
 import { SubscriptionModule } from './modules/subscription/subscription.module';
 import { PlantsModule } from './modules/plants/plants.module';
 import { UserModule } from './modules/user/user.module';
@@ -73,6 +74,7 @@ import { AuditModule } from './modules/audit';
     CommunityModule,
     ChatModule,
     PlantChatModule,
+    AdminModule,
     SubscriptionModule,
     PlantsModule,
     UserModule,

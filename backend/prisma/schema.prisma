@@ -269,6 +269,8 @@ model User {
   subscription_tier     SubscriptionTier @default(FREE)
   /// Null with PREMIUM = lifetime.
   premium_expires_at    DateTime?
+  /// Plant chat on for this account; an admin turns it on (later, a paid plan too). Off by default.
+  plant_chat_access     Boolean          @default(false)
   /// Set when the user asks to delete their account; cleared if they keep it.
   deletion_requested_at DateTime?
   /// When the account is erased for good (30 days after the request). Non-null = pending deletion.
@@ -1018,4 +1020,17 @@ model PlantChatProposal {
 
   @@index([chat_id])
   @@map("plant_chat_proposals")
+}
+
+/// People who run Budtale. Separate from app users: they sign in with email and password to the admin API only.
+model Admin {
+  id            String    @id @default(uuid())
+  /// Stored lower-case.
+  email         String    @unique
+  /// scrypt, see admin-password.ts. Never logged or returned.
+  password_hash String
+  last_login_at DateTime?
+  created_at    DateTime  @default(now())
+
+  @@map("admins")
 }

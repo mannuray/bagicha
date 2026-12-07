@@ -118,7 +118,7 @@ export class PlantChatProposalsService {
   }
 
   private async load(userId: string, chatId: string, proposalId: string) {
-    this.access.assertCanUse(userId);
+    await this.access.assertCanUse(userId);
     const chat = await this.chats.findOwned(userId, chatId);
     const proposal = chat?.proposals.find((p) => p.id === proposalId);
     if (!chat || !proposal) {

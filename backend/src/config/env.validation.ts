@@ -26,8 +26,6 @@ export interface Env {
   LOG_LEVEL?: string;
   WEB_ORIGINS?: string;
   AI_PROVIDER?: 'gemini' | 'fake';
-  /** Comma-separated user ids allowed to use plant chat (until payments exist). Unset = nobody. */
-  PLANT_CHAT_ALLOWED_USERS?: string;
   [key: string]: unknown;
 }
 

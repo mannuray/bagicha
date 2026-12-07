@@ -22,7 +22,7 @@ export interface UserView {
   /** Reminder times, minutes after midnight IST; null = that reminder is off. */
   reminder_morning_min: number | null;
   reminder_evening_min: number | null;
-  /** What this server turns on for this user (plant chat is allow-listed for now). */
+  /** What this server turns on for this user (plant chat: an admin turns it on per account). */
   features: UserFeatures;
 }
 

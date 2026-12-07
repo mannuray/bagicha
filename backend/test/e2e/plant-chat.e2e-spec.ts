@@ -28,14 +28,18 @@ describe('plant chat', () => {
   beforeEach(async () => {
     await resetDb(prisma);
     await clearRateLimitKeys();
-    user = await seedUser(prisma);
+    user = await seedUser(prisma, { plant_chat_access: true });
     plantId = (await seedPlant(prisma, user.id)).id;
-    process.env.PLANT_CHAT_ALLOWED_USERS = user.id;
   });
   afterAll(async () => {
-    delete process.env.PLANT_CHAT_ALLOWED_USERS;
     await app.close();
   });
+
+  const setAccess = (who: User, on: boolean) =>
+    prisma.user.update({
+      where: { id: who.id },
+      data: { plant_chat_access: on },
+    });
 
   const send = (body: object, who: User = user, plant = plantId) =>
     request(app.getHttpServer())
@@ -133,8 +137,8 @@ describe('plant chat', () => {
       expect(res.body.error.code).toBe('PLANT_CHAT_DAILY_LIMIT');
     });
 
-    it('a user not on the allow-list gets PLANT_CHAT_NOT_ALLOWED', async () => {
-      process.env.PLANT_CHAT_ALLOWED_USERS = 'someone-else';
+    it('a user without plant chat gets PLANT_CHAT_NOT_ALLOWED', async () => {
+      await setAccess(user, false);
       const res = await send({ text: 'hello' });
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe('PLANT_CHAT_NOT_ALLOWED');
@@ -151,8 +155,7 @@ describe('plant chat', () => {
     });
 
     it('another user’s plant or chat is not found', async () => {
-      const other = await seedUser(prisma);
-      process.env.PLANT_CHAT_ALLOWED_USERS = `${user.id},${other.id}`;
+      const other = await seedUser(prisma, { plant_chat_access: true });
       const mine = (await send({ text: 'hi' })).body.data;
 
       expect((await send({ text: 'hi' }, other)).status).toBe(404);
@@ -296,8 +299,7 @@ describe('plant chat', () => {
 
     it('another user’s card is not found', async () => {
       const { chatId, card } = await cardFrom('remind me');
-      const other = await seedUser(prisma);
-      process.env.PLANT_CHAT_ALLOWED_USERS = `${user.id},${other.id}`;
+      const other = await seedUser(prisma, { plant_chat_access: true });
       const res = await request(app.getHttpServer())
         .post(`/api/v1/plant-chats/${chatId}/proposals/${card.id}/accept`)
         .set('Authorization', `Bearer ${tokenFor(app, other)}`)
@@ -368,7 +370,7 @@ describe('plant chat', () => {
 
     it('after access is removed, the chat still opens, read-only', async () => {
       const chat = (await send({ text: 'hi' })).body.data;
-      process.env.PLANT_CHAT_ALLOWED_USERS = '';
+      await setAccess(user, false);
       const res = await get(`/plant-chats/${chat.id}`);
       expect(res.status).toBe(200);
       expect(res.body.data.read_only).toBe(true);

@@ -64,7 +64,7 @@ export class PlantChatService {
         'Write something or add a photo',
       );
     }
-    this.access.assertCanUse(userId);
+    await this.access.assertCanUse(userId);
     await this.plants.assertGrowing(userId, plantId);
     const now = this.clock.now();
     await this.access.assertUnderDailyLimit(userId, now);
@@ -147,7 +147,7 @@ export class PlantChatService {
     const chat = await this.chats.findOwned(userId, chatId);
     if (!chat) throw chatNotFound();
     const readOnly =
-      chat.plant.ended_at !== null || !this.access.allowed(userId);
+      chat.plant.ended_at !== null || !(await this.access.allowed(userId));
     return toPlantChatView(chat, readOnly, (key) =>
       this.media.getDownloadUrlFor(userId, key, PHOTO_URL_SECONDS),
     );

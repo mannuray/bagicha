@@ -31,18 +31,16 @@ describe('profile region', () => {
       .send(body);
 
   describe('features', () => {
-    afterEach(() => {
-      delete process.env.PLANT_CHAT_ALLOWED_USERS;
-    });
-
-    it('turns plant chat on for a user on the allow-list', async () => {
-      process.env.PLANT_CHAT_ALLOWED_USERS = `someone-else, ${user.id}`;
+    it('turns plant chat on for an account an admin turned it on for', async () => {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { plant_chat_access: true },
+      });
       const res = await update({ district: 'Nagpur' });
       expect(res.body.data.features).toEqual({ plant_chat: true });
     });
 
     it('keeps plant chat off for everyone else', async () => {
-      process.env.PLANT_CHAT_ALLOWED_USERS = 'someone-else';
       const res = await update({ district: 'Nagpur' });
       expect(res.body.data.features).toEqual({ plant_chat: false });
     });

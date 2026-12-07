@@ -143,6 +143,28 @@ export class UserRepository {
     return count === 0 ? null : this.findById(userId);
   }
 
+  /** Accounts with this email, any letter case (an email isn't unique across accounts). At most 20. */
+  findByEmail(email: string): Promise<User[]> {
+    return this.prisma.user.findMany({
+      where: { email: { equals: email.trim(), mode: 'insensitive' } },
+      orderBy: { created_at: 'asc' },
+      take: 20,
+    });
+  }
+
+  /** Sets the plant chat flag; null when there is no such account. */
+  async setPlantChatAccess(
+    userId: string,
+    enabled: boolean,
+    tx?: Tx,
+  ): Promise<User | null> {
+    const { count } = await this.db(tx).user.updateMany({
+      where: { id: userId },
+      data: { plant_chat_access: enabled },
+    });
+    return count === 0 ? null : this.findById(userId, tx);
+  }
+
   updateProfile(userId: string, data: Prisma.UserUpdateInput): Promise<User> {
     return this.prisma.user.update({ where: { id: userId }, data });
   }
