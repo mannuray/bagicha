@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
+import { UserDetailScreen } from '../screens/UserDetailScreen';
+import { UsersScreen } from '../screens/UsersScreen';
 import { Layout } from './Layout';
 import { RequireAdmin } from './RequireAdmin';
 
@@ -16,6 +18,8 @@ export function AppRoutes() {
         }
       >
         <Route index element={<DashboardScreen />} />
+        <Route path="users" element={<UsersScreen />} />
+        <Route path="users/:userId" element={<UserDetailScreen />} />
       </Route>
     </Routes>
   );

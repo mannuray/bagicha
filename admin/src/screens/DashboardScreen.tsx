@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../lib/api-client';
 import { messageFor } from '../lib/messages';
+import { queryKeys } from '../lib/queries';
 import { dashboardSchema } from '../lib/schemas';
 import { ErrorState, Loading } from '../ui';
 
@@ -16,7 +17,7 @@ function Tile({ label, value }: { label: string; value: number }) {
 /** How Budtale is doing, in numbers. */
 export function DashboardScreen() {
   const api = useApi();
-  const dashboard = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: () => api.get('/admin/dashboard', dashboardSchema) });
+  const dashboard = useQuery({ queryKey: queryKeys.dashboard, queryFn: () => api.get('/admin/dashboard', dashboardSchema) });
   const d = dashboard.data;
   return (
     <section className="flex flex-col gap-6">
