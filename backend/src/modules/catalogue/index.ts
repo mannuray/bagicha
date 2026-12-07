@@ -1,6 +1,9 @@
 /** Public surface of the plant catalogue. Sibling modules import only from here. */
 export { CatalogueModule } from './catalogue.module';
 export { CatalogueStore, CatalogueUnavailableError } from './catalogue.store';
+export { CatalogueReader } from './catalogue-reader';
+export type { CatalogueInventory } from './catalogue-reader';
+export type { CheckedEntry } from './domain/entry-check';
 export { Catalogue, UnknownMethodError } from './domain/catalogue';
 export { validateSeed } from './domain/schemas';
 export { pick } from './domain/pick';
