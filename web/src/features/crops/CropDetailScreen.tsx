@@ -40,12 +40,12 @@ export function CropDetailScreen() {
         <CropPhoto cropId={crop.id} family={crop.family} name={crop.name} className="h-56 w-full rounded-b-[2.5rem]" />
         <div className="absolute inset-x-0 top-0"><TopBar /></div>
       </div>
-      <main className="space-y-5 px-4 pt-4">
+      <main className="space-y-4 px-4 pt-4">
         <header className="space-y-1">
           <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">
             {t(`crops.family.${crop.family}`, { defaultValue: crop.family })} · {crop.method_short}
           </p>
-          <h1 className="font-headline text-3xl font-bold text-primary">{crop.name}</h1>
+          <h1 className="font-headline text-xl font-bold text-primary">{crop.name}</h1>
           {hindi && <p className="font-body text-base text-on-surface-variant">{hindi}</p>}
           {crop.scientific_name && <p className="font-body text-sm italic text-outline">{crop.scientific_name}</p>}
           {crop.description && <p className="pt-1 font-body text-sm text-on-surface">{crop.description}</p>}
@@ -106,7 +106,7 @@ export function CropDetailScreen() {
         )}
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-wrap gap-3 bg-surface/90 px-4 pb-6 pt-3 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-[480px] flex-wrap gap-3 bg-surface/90 px-4 pb-4 pt-3 backdrop-blur-xl">
         {error !== null && (
           <p role="alert" className="w-full font-body text-sm text-error">
             {messageFor(error, t)}

@@ -29,3 +29,16 @@ export const diagnoseResponseSchema = z.object({
   task_id: z.string().nullable().optional(),
 });
 export type DiagnoseResponse = z.infer<typeof diagnoseResponseSchema>;
+
+export const recentDiagnosesSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      plant_id: z.string().nullable(),
+      primary_issue: z.string(),
+      severity: z.string(),
+      event_at: z.string(),
+    }),
+  ),
+});
+export type RecentDiagnosis = z.infer<typeof recentDiagnosesSchema>['items'][number];

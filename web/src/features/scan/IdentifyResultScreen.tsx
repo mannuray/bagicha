@@ -16,7 +16,7 @@ export function IdentifyResultScreen() {
       {result && (
         <div className="space-y-4">
           <div className="text-center">
-            <h2 className="font-headline text-2xl text-primary">{result.common_name ?? t('scan.unknownPlant')}</h2>
+            <h2 className="font-headline text-xl text-primary">{result.common_name ?? t('scan.unknownPlant')}</h2>
             {result.scientific_name && <p className="font-body italic text-on-surface-variant">{result.scientific_name}</p>}
           </div>
           {result.description && <Surface className="p-4 font-body text-sm text-on-surface">{result.description}</Surface>}

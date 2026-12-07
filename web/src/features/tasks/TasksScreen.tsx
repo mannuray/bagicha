@@ -79,7 +79,7 @@ function DailyPath({
   const { t } = useTranslation();
   const nothingDue = tasks.every((task) => task.status !== 'PENDING');
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {nothingDue ? (
         <EmptyState title={t('tasks.emptyTitle')} body={emptyBody} />
       ) : (
@@ -101,10 +101,10 @@ function Frame({ subtitle, children }: { subtitle: string; children: (onError: (
         <span className="pt-4 font-label text-xs font-bold uppercase tracking-widest text-secondary">{t('tasks.title')}</span>
       </div>
       <header className="px-4 pb-4 pt-4">
-        <h1 className="mb-1 font-headline text-2xl font-bold tracking-tight text-primary">{t('tasks.title')}</h1>
+        <h1 className="mb-1 font-headline text-xl font-bold tracking-tight text-primary">{t('tasks.title')}</h1>
         <p className="font-label text-xs uppercase tracking-[0.1em] text-secondary">{subtitle}</p>
       </header>
-      <main className="flex flex-col px-4 pb-10">
+      <main className="flex flex-col px-4 pb-6">
         {problem !== null && (
           <p role="alert" className="mb-4 rounded-xl bg-error-container px-4 py-3 font-body text-sm text-on-error-container">
             {messageFor(problem, t)}

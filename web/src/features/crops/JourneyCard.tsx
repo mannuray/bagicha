@@ -64,7 +64,7 @@ export function JourneyCard({ plant, now }: { plant: PlantDetail; now: Date }) {
           {actions.start && <Button onClick={() => j.openSheet('start')}>{t('crops.journey.start')}</Button>}
           {actions.transplant && <Button onClick={() => j.openSheet('transplant')}>{t('crops.journey.transplant')}</Button>}
           {actions.logHarvest && (
-            <Link to={`/plants/${plant.id}/log`} className="bg-primary-gradient inline-flex min-h-11 items-center rounded-full px-5 font-label text-sm font-bold text-on-primary">
+            <Link to={`/plants/${plant.id}/log`} className="bg-primary-gradient inline-flex min-h-11 items-center rounded-full px-4 font-label text-sm font-bold text-on-primary">
               {t(flower ? 'crops.journey.bloom' : 'crops.journey.harvest')}
             </Link>
           )}

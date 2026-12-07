@@ -21,20 +21,20 @@ export function GardenScreen() {
 
   return (
     <Screen>
-      <header className="relative flex h-48 items-center justify-center overflow-hidden bg-primary-container pb-6">
+      <header className="relative flex h-48 items-center justify-center overflow-hidden bg-primary-container pb-4">
         <img src={heroPhoto} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="relative flex aspect-square w-28 flex-col items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-2xl backdrop-blur-xl">
           <Icon name="spa" className="text-2xl text-on-primary" />
           <p className="font-headline text-xl font-bold italic tracking-tight text-on-primary">{t('app.name')}</p>
         </div>
       </header>
-      <main className="relative -mt-8 rounded-t-[32px] bg-surface px-4 pb-10 pt-6">
+      <main className="relative -mt-8 rounded-t-[32px] bg-surface px-4 pb-6 pt-4">
         <p className="mb-2 font-label text-[11px] font-bold uppercase tracking-widest text-outline">
           {t('onboarding.step', { step: 3, total: 3 })}
         </p>
-        <h1 className="mb-2 font-headline text-2xl font-bold leading-tight text-primary">{t('onboarding.garden.title')}</h1>
-        <p className="mb-6 font-body text-base leading-relaxed text-on-surface-variant">{t('onboarding.garden.subtitle')}</p>
-        <div className="mb-8 space-y-3">
+        <h1 className="mb-2 font-headline text-xl font-bold leading-tight text-primary">{t('onboarding.garden.title')}</h1>
+        <p className="mb-4 font-body text-base leading-relaxed text-on-surface-variant">{t('onboarding.garden.subtitle')}</p>
+        <div className="mb-5 space-y-3">
           {TYPES.map(({ id, photo }) => {
             const selected = types.includes(id);
             return (

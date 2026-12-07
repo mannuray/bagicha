@@ -45,10 +45,10 @@ export function PlantListScreen({ addSlot, cropParts }: { addSlot?: ReactNode; c
 
   return (
     <Screen nav>
-      <header className="flex items-end justify-between px-4 pb-4 pt-6">
+      <header className="flex items-end justify-between px-4 pb-4 pt-4">
         <div>
           <p className="font-label text-xs font-bold uppercase tracking-widest text-secondary">{t('plants.list.kicker')}</p>
-          <h1 className="font-headline text-2xl text-primary">{t('plants.list.title')}</h1>
+          <h1 className="font-headline text-xl text-primary">{t('plants.list.title')}</h1>
         </div>
         {addSlot ?? (
           <Link
@@ -117,10 +117,10 @@ function PlantPage({ status, kind, page, isLast, onMore, now, cropParts }: { sta
   const { items, pagination } = query.data;
 
   if (page === 1 && items.length === 0 && status === 'planned') {
-    return <p className="py-6 text-center font-body text-sm text-on-surface-variant">{t('plants.list.emptyPlanned')}</p>;
+    return <p className="py-4 text-center font-body text-sm text-on-surface-variant">{t('plants.list.emptyPlanned')}</p>;
   }
   if (page === 1 && items.length === 0 && status === 'ended') {
-    return <p className="py-6 text-center font-body text-sm text-on-surface-variant">{t('plants.list.emptyPast')}</p>;
+    return <p className="py-4 text-center font-body text-sm text-on-surface-variant">{t('plants.list.emptyPast')}</p>;
   }
   if (page === 1 && items.length === 0) {
     const invite = EMPTY_INVITE[kind ?? 'tree'];

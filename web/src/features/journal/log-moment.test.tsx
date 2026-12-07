@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fail, ok, plantRecord } from '../../test/fixtures';
 import { API, server } from '../../test/msw/server';
 import { createTestSession, renderWithApp, TestProviders } from '../../test/render';
@@ -196,5 +196,59 @@ describe('log a moment', () => {
     expect(screen.getByRole('button', { name: /^pinching$/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^fruit set$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^harvest$/i })).not.toBeInTheDocument();
+  });
+  describe('the chosen photo', () => {
+    const leaf = () => new File(['x'], '1764761733421.jpg', { type: 'image/jpeg' });
+    beforeEach(() => {
+      let n = 0;
+      vi.stubGlobal('URL', Object.assign(URL, {
+        createObjectURL: vi.fn(() => `blob:preview-${++n}`),
+        revokeObjectURL: vi.fn(),
+      }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('shows the photo itself, not its file name', async () => {
+      plantHandler();
+      renderWithApp(screenTree, { route: '/plants/p1/log' });
+      await userEvent.upload(await screen.findByLabelText(/add a photo/i), leaf());
+      expect(screen.getByRole('img', { name: /your photo/i })).toHaveAttribute('src', 'blob:preview-1');
+      expect(screen.queryByText(/1764761733421/)).not.toBeInTheDocument();
+    });
+
+    it('retake swaps in the new photo and releases the old preview', async () => {
+      plantHandler();
+      renderWithApp(screenTree, { route: '/plants/p1/log' });
+      await userEvent.upload(await screen.findByLabelText(/add a photo/i), leaf());
+      await userEvent.upload(screen.getByLabelText(/retake/i), new File(['y'], 'second.jpg', { type: 'image/jpeg' }));
+      expect(screen.getByRole('img', { name: /your photo/i })).toHaveAttribute('src', 'blob:preview-2');
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview-1');
+    });
+
+    it('remove takes the photo off, so the moment saves without one', async () => {
+      plantHandler();
+      const posts: Record<string, unknown>[] = [];
+      let uploads = 0;
+      server.use(
+        http.post(`${API}/media/images`, () => {
+          uploads += 1;
+          return HttpResponse.json(ok({ key: 'k', url: 'u', width: 1, height: 1, is_public: false }), { status: 201 });
+        }),
+        http.post(`${API}/ledger/plants/p1/journal`, async ({ request }) => {
+          posts.push((await request.json()) as Record<string, unknown>);
+          return HttpResponse.json(ok(entry({ type: 'FLOWERING' })), { status: 201 });
+        }),
+      );
+      renderWithApp(screenTree, { route: '/plants/p1/log' });
+      await userEvent.click(await screen.findByRole('button', { name: /^flowering$/i }));
+      await userEvent.upload(screen.getByLabelText(/add a photo/i), leaf());
+      await userEvent.click(screen.getByRole('button', { name: /remove photo/i }));
+      expect(screen.queryByRole('img', { name: /your photo/i })).not.toBeInTheDocument();
+      expect(screen.getByText(/tap to add a photo/i)).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: /save to biography/i }));
+      await waitFor(() => expect(posts).toHaveLength(1));
+      expect(uploads).toBe(0);
+      expect(posts[0].metadata ?? {}).not.toHaveProperty('photo_key');
+    });
   });
 });

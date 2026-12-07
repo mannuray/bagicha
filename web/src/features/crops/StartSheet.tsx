@@ -24,7 +24,7 @@ export function StartSheet({ plantId, crop, path: initial, onClose }: { plantId:
         role="dialog"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-[480px] space-y-4 overflow-y-auto rounded-t-[2.5rem] bg-surface/95 px-4 pb-8 pt-3 shadow-[0_-12px_45px_rgba(23,49,36,0.12)] backdrop-blur-2xl"
+        className="max-h-[90vh] w-full max-w-[480px] space-y-4 overflow-y-auto rounded-t-[2.5rem] bg-surface/95 px-4 pb-5 pt-3 shadow-[0_-12px_45px_rgba(23,49,36,0.12)] backdrop-blur-2xl"
       >
         <div className="flex justify-center" aria-hidden>
           <div className="h-1.5 w-12 rounded-full bg-outline-variant/40" />
@@ -32,7 +32,7 @@ export function StartSheet({ plantId, crop, path: initial, onClose }: { plantId:
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">{t('crops.start.kicker')}</p>
-            <h2 className="font-headline text-2xl font-bold text-primary">{title}</h2>
+            <h2 className="font-headline text-xl font-bold text-primary">{title}</h2>
           </div>
           {steps.length > 1 && (
             <ol aria-label={t('crops.start.progress', { at: at + 1, of: steps.length })} className="flex gap-1.5 pt-2">

@@ -65,7 +65,7 @@ function Biography({ plant }: { plant: PlantDetail }) {
     <Screen className="pb-28">
       <BackButton />
       {crop && !ended ? <CropHero plant={plant} now={now} /> : <Hero plant={plant} health={health} photoKey={heroKey} now={now} />}
-      <main className="space-y-7 px-4">
+      <main className="space-y-5 px-4">
         {plant.replaces.map((old) => (
           <Link key={old.id} to={`/plants/${old.id}`} className="inline-flex min-h-11 items-center gap-1 font-label text-sm font-bold text-secondary">
             <Icon name="history" className="text-base" />

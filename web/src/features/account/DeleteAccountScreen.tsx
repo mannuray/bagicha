@@ -31,7 +31,7 @@ export function DeleteAccountScreen() {
   return (
     <Screen>
       <TopBar title={t('account.delete.title')} />
-      <main className="space-y-5 px-4 pb-8 pt-4">
+      <main className="space-y-4 px-4 pb-5 pt-4">
         <p className="font-body text-sm text-on-surface">{t('account.delete.intro', { date: fullDate(due, i18n.language) })}</p>
         <section className="space-y-2 rounded-xl bg-surface-container-low p-4">
           <h2 className="font-headline text-base font-bold text-primary">{t('account.delete.whatGoes')}</h2>

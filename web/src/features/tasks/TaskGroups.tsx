@@ -20,7 +20,7 @@ export function TaskGroups({
   const { t } = useTranslation();
   const sections = taskSections(tasks, now, limit);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {sections.map((s) => (
           <section key={s.key} aria-label={t(`tasks.group.${s.key}`)}>
             {!limit && (

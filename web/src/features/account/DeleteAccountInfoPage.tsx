@@ -16,8 +16,8 @@ export function DeleteAccountInfoPage() {
 
   return (
     <Screen>
-      <main className="mx-auto max-w-prose space-y-4 px-4 py-8">
-        <h1 className="font-headline text-2xl font-bold text-primary">{t('account.info.title')}</h1>
+      <main className="mx-auto max-w-prose space-y-4 px-4 py-5">
+        <h1 className="font-headline text-xl font-bold text-primary">{t('account.info.title')}</h1>
         {scheduled && (
           <p role="status" className="rounded-xl bg-secondary-container/30 p-4 font-body text-sm font-bold text-on-surface">
             {t('account.info.scheduled', { date: fullDate(scheduled, i18n.language) })}

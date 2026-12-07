@@ -28,7 +28,7 @@ export function SanctuaryRecord({ plantId }: { plantId: string }) {
       ) : query.data.items.length === 0 ? (
         <p className="font-body text-sm text-on-surface-variant">{filter.id === 'all' ? t('biography.noEntries') : t('biography.noKind')}</p>
       ) : (
-        <ol className="relative space-y-5 pl-6">
+        <ol className="relative space-y-4 pl-6">
           <div className="absolute bottom-0 left-2 top-1 w-px bg-gradient-to-b from-primary/30 via-primary/10 to-transparent" aria-hidden />
           {groupByYear(query.data.items).map((group) => (
             <li key={group.year} className="relative">

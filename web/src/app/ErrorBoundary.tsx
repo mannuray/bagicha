@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode; report: Repo
 function CrashScreen() {
   const { t } = useTranslation();
   return (
-    <div role="alert" className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center gap-4 bg-surface px-5 text-center">
-      <h1 className="font-headline text-2xl text-primary">{t('errors.generic')}</h1>
+    <div role="alert" className="mx-auto flex min-h-dvh max-w-[480px] flex-col items-center justify-center gap-4 bg-surface px-4 text-center">
+      <h1 className="font-headline text-xl text-primary">{t('errors.generic')}</h1>
       <button
         type="button"
         onClick={() => window.location.reload()}

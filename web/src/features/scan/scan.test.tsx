@@ -1,8 +1,8 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Route, Routes, useLocation, useNavigate } from 'react-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fail, ok, pagedResponse, pageOf, plantRecord, taskRecord } from '../../test/fixtures';
 import { API, server } from '../../test/msw/server';
 import { renderWithApp } from '../../test/render';
@@ -69,7 +69,19 @@ async function pickPhoto() {
   await userEvent.upload(screen.getByLabelText(/take or choose a photo/i), new File(['x'], 'leaf.jpg', { type: 'image/jpeg' }));
 }
 
+const outcome = (over: object = {}) => ({ id: 'o1', plant_id: 'p1', primary_issue: 'DISEASE', severity: 'HIGH', event_at: '2026-12-03T05:00:00.000Z', ...over });
+
+function recent(items: object[] | 'missing') {
+  server.use(
+    http.get(`${API}/diagnosis/outcomes`, () =>
+      items === 'missing' ? HttpResponse.json(fail('NOT_FOUND', 'Not found'), { status: 404 }) : HttpResponse.json(ok({ items })),
+    ),
+  );
+}
+
 describe('scan', () => {
+  beforeEach(() => recent([]));
+
   it('diagnoses a chosen tree, saves it there and shows the follow-up task', async () => {
     plants();
     let body: Record<string, unknown> | undefined;
@@ -84,7 +96,7 @@ describe('scan', () => {
     );
     renderWithApp(tree, { route: '/scan' });
     await userEvent.click(screen.getByRole('button', { name: /what's wrong/i }));
-    await userEvent.selectOptions(await screen.findByLabelText(/which tree/i), 'p1');
+    await userEvent.click(await screen.findByRole('radio', { name: 'Aam' }));
     await userEvent.type(screen.getByLabelText(/anything to add/i), 'leaves curling');
     await pickPhoto();
     await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
@@ -132,7 +144,7 @@ describe('scan', () => {
     );
     renderWithApp(tree, { route: '/scan' });
     await userEvent.click(screen.getByRole('button', { name: /what's wrong/i }));
-    await userEvent.selectOptions(await screen.findByLabelText(/which tree/i), 'p1');
+    await userEvent.click(await screen.findByRole('radio', { name: 'Aam' }));
     await pickPhoto();
     await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(message);
@@ -156,7 +168,7 @@ describe('scan', () => {
     );
     renderWithApp(tree, { route: '/scan' });
     await userEvent.click(screen.getByRole('button', { name: /what's wrong/i }));
-    await userEvent.selectOptions(await screen.findByLabelText(/which tree/i), 'p1');
+    await userEvent.click(await screen.findByRole('radio', { name: 'Aam' }));
     await pickPhoto();
     await userEvent.dblClick(screen.getByRole('button', { name: /diagnose/i }));
     await screen.findByRole('heading', { name: /pest/i });
@@ -176,7 +188,7 @@ describe('scan', () => {
     const all = Array.from({ length: 45 }, (_, i) => plantRecord({ id: `p${i}`, name: `Tree ${i}` }));
     server.use(http.get(`${API}/ledger/plants`, ({ request }) => HttpResponse.json(pagedResponse(request, all))));
     renderWithApp(tree, { route: '/scan' });
-    expect(await screen.findByRole('option', { name: 'Tree 44' })).toBeInTheDocument();
+    expect(await screen.findByRole('radio', { name: 'Tree 44' })).toBeInTheDocument();
   });
 
   it('says so when the tree list cannot load, with a retry', async () => {
@@ -209,8 +221,8 @@ describe('scan', () => {
       </ImageCompressorProvider>,
       { route: '/scan' },
     );
-    await screen.findByRole('option', { name: 'Aam' });
-    await userEvent.selectOptions(screen.getByLabelText(/which tree/i), 'p1');
+    await screen.findByRole('radio', { name: 'Aam' });
+    await userEvent.click(screen.getByRole('radio', { name: 'Aam' }));
     await pickPhoto();
     await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
     await screen.findByRole('heading', { name: /pest/i });
@@ -245,8 +257,8 @@ describe('scan', () => {
       </ImageCompressorProvider>,
       { route: '/scan' },
     );
-    await screen.findByRole('option', { name: 'Aam' });
-    await userEvent.selectOptions(screen.getByLabelText(/which tree/i), 'p1');
+    await screen.findByRole('radio', { name: 'Aam' });
+    await userEvent.click(screen.getByRole('radio', { name: 'Aam' }));
     await pickPhoto();
     await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
     await screen.findByRole('alert');
@@ -295,13 +307,56 @@ describe('scan', () => {
       http.get(`${API}/ledger/plants/p1/tasks`, () => HttpResponse.json(pageOf([]))),
     );
     renderWithApp(tree, { route: '/scan' });
-    await screen.findByRole('option', { name: 'Aam' });
-    await userEvent.selectOptions(screen.getByLabelText(/which tree/i), 'p1');
+    await screen.findByRole('radio', { name: 'Aam' });
+    await userEvent.click(screen.getByRole('radio', { name: 'Aam' }));
     await pickPhoto();
     await userEvent.click(screen.getByRole('button', { name: /diagnose/i }));
     await userEvent.dblClick(await screen.findByRole('button', { name: /try again/i }));
     await screen.findByRole('heading', { name: /pest/i });
     await new Promise((r) => setTimeout(r, 60));
     expect(calls).toBe(2);
+  });
+
+  describe('the photo', () => {
+    beforeEach(() => {
+      vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:scan-1'), revokeObjectURL: vi.fn() }));
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('shows the chosen photo with Retake, not its file name', async () => {
+      plants();
+      renderWithApp(tree, { route: '/scan' });
+      await userEvent.upload(screen.getByLabelText(/take or choose a photo/i), new File(['x'], '1764761733421.jpg', { type: 'image/jpeg' }));
+      expect(screen.getByRole('img', { name: /your photo/i })).toHaveAttribute('src', 'blob:scan-1');
+      expect(screen.getByLabelText(/retake/i)).toBeInTheDocument();
+      expect(screen.queryByText(/1764761733421/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('recent diagnoses', () => {
+    it('lists them with the plant, the issue and a link to the plant', async () => {
+      plants();
+      recent([outcome()]);
+      renderWithApp(tree, { route: '/scan' });
+      const list = await screen.findByRole('list', { name: /recent diagnoses/i });
+      const link = await within(list).findByRole('link', { name: /aam.*disease/i });
+      expect(link).toHaveAttribute('href', '/plants/p1');
+    });
+
+    it('stays hidden when there are none', async () => {
+      plants();
+      renderWithApp(tree, { route: '/scan' });
+      await screen.findByRole('radio', { name: 'Aam' });
+      expect(screen.queryByRole('list', { name: /recent diagnoses/i })).not.toBeInTheDocument();
+    });
+
+    it('stays hidden, without an error, on a server that cannot list them yet', async () => {
+      plants();
+      recent('missing');
+      renderWithApp(tree, { route: '/scan' });
+      await screen.findByRole('radio', { name: 'Aam' });
+      await waitFor(() => expect(screen.queryByRole('list', { name: /recent diagnoses/i })).not.toBeInTheDocument());
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
   });
 });

@@ -24,8 +24,8 @@ export function DeletionPendingScreen() {
 
   return (
     <Screen>
-      <main className="flex min-h-[70vh] flex-col justify-center space-y-6 px-6">
-        <h1 className="font-headline text-2xl font-bold text-primary">{t('account.pending.title')}</h1>
+      <main className="flex min-h-[70vh] flex-col justify-center space-y-4 px-4">
+        <h1 className="font-headline text-xl font-bold text-primary">{t('account.pending.title')}</h1>
         <p className="font-body text-base text-on-surface">
           {t('account.pending.body', { date: fullDate(user.deletion_due_at, i18n.language) })}
         </p>

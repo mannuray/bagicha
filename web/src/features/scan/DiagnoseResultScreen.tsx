@@ -21,7 +21,7 @@ export function DiagnoseResultScreen() {
             <p className="font-label text-xs font-bold uppercase tracking-widest text-secondary">
               {t('scan.severity', { level: t(`scan.levels.${result.diagnosis.severity}`, { defaultValue: result.diagnosis.severity }) })}
             </p>
-            <h2 className="font-headline text-2xl text-primary">
+            <h2 className="font-headline text-xl text-primary">
               {t(`scan.issues.${result.diagnosis.primary_issue}`, { defaultValue: result.diagnosis.primary_issue })}
             </h2>
           </div>

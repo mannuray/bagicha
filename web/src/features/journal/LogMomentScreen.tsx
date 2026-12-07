@@ -5,6 +5,7 @@ import leavesPhoto from '../../assets/stitch/moment-leaves.jpg';
 import { Button, ErrorState, Icon, LoadingState, Pill, TextField, formSubmit } from '../../ui';
 import { isPlantMissing, NotInGarden, plantName, usePlant } from '../plants';
 import { DROP_SEVERITIES, DROP_TYPES, FLOWER_LOGGABLE, HARVEST_QUALITIES, HARVEST_UNITS, TREE_LOGGABLE } from './log-types';
+import { PhotoPicker } from './PhotoPicker';
 import { useLogMoment } from './useLogMoment';
 
 
@@ -19,7 +20,7 @@ export function LogMomentScreen() {
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-primary-container">
       <img src={leavesPhoto} alt="" className="fixed inset-0 h-full w-full scale-105 object-cover blur-[4px]" />
       <div className="fixed inset-0 bg-black/40" aria-hidden />
-      <section className="relative z-10 mx-auto mt-14 flex w-full max-w-[480px] flex-1 flex-col rounded-t-[3rem] bg-surface/90 shadow-[0_-10px_40px_rgba(28,28,25,0.08)] backdrop-blur-2xl">
+      <section className="relative z-10 mx-auto mt-8 flex w-full max-w-[480px] flex-1 flex-col rounded-t-[3rem] bg-surface/90 shadow-[0_-10px_40px_rgba(28,28,25,0.08)] backdrop-blur-2xl">
         <div className="flex justify-center pb-1 pt-3" aria-hidden>
           <div className="h-1.5 w-12 rounded-full bg-outline-variant/40" />
         </div>
@@ -31,9 +32,9 @@ export function LogMomentScreen() {
         >
           <Icon name="close" />
         </button>
-        <div className="flex flex-1 flex-col px-5 pt-2">
+        <div className="flex flex-1 flex-col px-4 pt-2">
           <p className="mb-0.5 font-label text-xs font-bold uppercase tracking-[0.15em] text-secondary">{t('journal.kicker')}</p>
-          <h1 className="font-headline text-2xl font-bold text-primary">{t('journal.title')}</h1>
+          <h1 className="font-headline text-xl font-bold text-primary">{t('journal.title')}</h1>
           {plant.isError ? (
             <div className="pt-4">
               {isPlantMissing(plant.error) ? <NotInGarden /> : <ErrorState error={plant.error} onRetry={() => void plant.refetch()} />}
@@ -54,11 +55,11 @@ function MomentForm({ plantId, plantName, flower = false }: { plantId: string; p
   const { draft, set, photo, setPhoto, problem, busy, submit } = useLogMoment(plantId);
 
   return (
-    <form onSubmit={formSubmit(submit)} className="flex flex-1 flex-col gap-5 pt-1" noValidate>
+    <form onSubmit={formSubmit(submit)} className="flex flex-1 flex-col gap-3 pt-1" noValidate>
       <p className="font-body text-sm text-on-surface-variant">{t('journal.forPlant', { name: plantName })}</p>
       <fieldset>
         <legend className="sr-only">{t('journal.what')}</legend>
-        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {(flower ? FLOWER_LOGGABLE : TREE_LOGGABLE).map((type) => (
             <Pill key={type} selected={draft.type === type} onClick={() => set('type', type)}>
               {t(`journal.types.${type}`)}
@@ -100,16 +101,7 @@ function MomentForm({ plantId, plantName, flower = false }: { plantId: string; p
         </div>
       )}
 
-      <div>
-        <label
-          htmlFor="moment-photo"
-          className="flex h-32 w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-3xl border border-outline-variant/15 bg-surface-container-low text-primary/70 transition-colors hover:bg-surface-container"
-        >
-          <Icon name={photo ? 'check_circle' : 'add_a_photo'} filled={Boolean(photo)} className="text-3xl" />
-          <span className="font-label text-sm font-medium">{photo ? t('journal.photoChosen', { name: photo.name }) : t('journal.addPhoto')}</span>
-        </label>
-        <input id="moment-photo" type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-      </div>
+      <PhotoPicker photo={photo} onChange={setPhoto} />
 
       <div>
         <label htmlFor="moment-note" className="sr-only">
@@ -132,7 +124,7 @@ function MomentForm({ plantId, plantName, flower = false }: { plantId: string; p
           {messageFor(problem, t)}
         </p>
       )}
-      <div className="sticky bottom-0 -mx-5 mt-auto bg-gradient-to-t from-surface via-surface/95 to-transparent px-5 pb-5 pt-4">
+      <div className="sticky bottom-0 -mx-4 mt-auto bg-gradient-to-t from-surface via-surface/95 to-transparent px-4 pb-3 pt-3">
         <Button type="submit" block busy={busy} className="py-3 text-sm uppercase tracking-[0.1em]">
           {t('journal.save')}
           <Icon name="arrow_forward" filled className="text-base" />

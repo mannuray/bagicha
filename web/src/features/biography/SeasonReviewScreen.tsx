@@ -12,7 +12,7 @@ export function SeasonReviewScreen() {
   return (
     <Screen>
       <TopBar title={t('review.bar')} />
-      <main className="space-y-4 px-4 pb-10 pt-4">
+      <main className="space-y-4 px-4 pb-6 pt-4">
         {plan.isError ? (
           isPlantMissing(plan.error) ? <NotInGarden /> : <ErrorState error={plan.error} onRetry={() => void plan.refetch()} />
         ) : !plan.data ? (
@@ -33,7 +33,7 @@ function Review({ plantId, plan }: { plantId: string; plan: MitigationPlan }) {
   return (
     <>
       <header>
-        <h1 className="font-headline text-2xl text-primary">{t('review.title', { year: plan.cycle_year })}</h1>
+        <h1 className="font-headline text-xl text-primary">{t('review.title', { year: plan.cycle_year })}</h1>
         <p className="mt-3 font-body text-base leading-relaxed text-on-surface-variant">{plan.summary}</p>
       </header>
       <Card icon="report" title={t('review.likely')} items={plan.likely_issues} />
@@ -80,7 +80,7 @@ function Card({ icon, title, items }: { icon: string; title: string; items: stri
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div>
-      <p className="font-display text-2xl text-primary">{value}</p>
+      <p className="font-display text-xl text-primary">{value}</p>
       <p className="font-label text-[11px] font-bold uppercase tracking-widest text-on-surface-variant">{label}</p>
     </div>
   );

@@ -20,18 +20,18 @@ export function DashboardScreen() {
 
   return (
     <Screen nav>
-      <header className="relative overflow-hidden rounded-b-xl bg-primary-container px-4 pb-10 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] text-on-primary shadow-[0_10px_40px_rgba(28,28,25,0.06)]">
+      <header className="relative overflow-hidden rounded-b-xl bg-primary-container px-4 pb-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] text-on-primary shadow-[0_10px_40px_rgba(28,28,25,0.06)]">
         <img src={orchardPhoto} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/30 to-transparent" aria-hidden />
         <WeatherHero eyebrow={[user?.district, guide.data?.season].filter(Boolean).join(' • ')}>
-          <h1 className="font-display text-2xl leading-tight tracking-tight">
+          <h1 className="font-display text-xl leading-tight tracking-tight">
             {t(`dashboard.greeting.${greeting}`)}{' '}
             {user?.name ?? t('profile.noName')}
           </h1>
         </WeatherHero>
       </header>
 
-      <main className="relative z-10 -mt-6 space-y-5 px-4">
+      <main className="relative z-10 -mt-6 space-y-4 px-4">
         <RemindersCard />
         <WeatherTip />
         <section aria-labelledby="week-heading" className="space-y-2 rounded-xl bg-surface pt-3">

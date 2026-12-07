@@ -24,7 +24,7 @@ export function Hero({ plant, health, photoKey, now }: { plant: PlantDetail; hea
         ? t('biography.age.thisYear', { year: age.year })
         : t('biography.age.years', { count: age.count, year: age.year });
   return (
-    <header className="relative mb-4 h-[260px] w-full overflow-hidden rounded-b-[32px] bg-primary-container">
+    <header className="relative mb-3 h-[200px] w-full overflow-hidden rounded-b-[32px] bg-primary-container">
       {/* The Stitch photo only stands in when the tree has no photo of its own (or it failed),
           never while the tree's own photo is still loading. */}
       {image.kind !== 'none' && (
@@ -34,7 +34,7 @@ export function Hero({ plant, health, photoKey, now }: { plant: PlantDetail; hea
       <div className="absolute bottom-5 left-4 right-4 flex items-end justify-between gap-3">
         <div className="min-w-0">
           {kicker && <p className="mb-1 font-label text-xs font-bold uppercase tracking-[0.15em] text-secondary-container">{kicker}</p>}
-          <h1 className="font-headline text-3xl font-bold leading-none text-on-primary">{plantName(plant)}</h1>
+          <h1 className="font-headline text-xl font-bold leading-none text-on-primary">{plantName(plant)}</h1>
           {ageLine && <p className="mt-1.5 font-body text-sm text-on-primary/85">{ageLine}</p>}
         </div>
         {/* TODO(vitality): Stitch shows a "Vitality 94%" score here. It needs a backend

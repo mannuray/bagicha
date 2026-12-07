@@ -7,7 +7,7 @@ export function TopBar({ title, back = true }: { title?: string; back?: boolean 
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-3 px-4 pt-4">
+    <div className="flex items-center gap-3 px-4 pt-3">
       {back && (
         <button
           type="button"

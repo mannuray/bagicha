@@ -189,9 +189,10 @@ describe('add a plant', () => {
     expect(screen.getByRole('button', { name: /^tree$/i })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('shows the Stitch sapling photo in the header', () => {
+  it('opens straight on the form under a slim bar with Back, no photo header', () => {
     const { container } = renderWithApp(routes, { route: '/plants/new' });
-    expect(container.querySelector('img[src*="add-tree-sapling"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument();
+    expect(container.querySelector('img[src*="add-tree-sapling"]')).toBeNull();
   });
 
   it('requires a name and species', async () => {

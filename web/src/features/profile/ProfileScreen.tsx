@@ -25,10 +25,10 @@ export function ProfileScreen() {
 
   return (
     <Screen nav>
-      <header className="px-4 pb-2 pt-6">
+      <header className="px-4 pb-2 pt-3">
         <h1 className="font-headline text-xl font-bold text-primary">{t('profile.title')}</h1>
       </header>
-      <main className="space-y-6 px-4">
+      <main className="space-y-3 px-4">
         <section className="flex flex-col items-center space-y-3 text-center">
           <div className="relative">
             <ProfilePhoto avatarKey={user.avatar_key} />
@@ -42,21 +42,21 @@ export function ProfileScreen() {
             </button>
           </div>
           <div className="space-y-0.5">
-            <p className="font-headline text-2xl font-bold text-primary">{user.name ?? t('profile.noName')}</p>
+            <p className="font-headline text-xl font-bold text-primary">{user.name ?? t('profile.noName')}</p>
             <p className="font-label text-xs font-medium tracking-wide text-on-surface-variant">{user.email ? t('profile.signedInAs', { email: user.email }) : null}</p>
           </div>
-          <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl border border-secondary/10 bg-secondary-container/20 px-5 py-4">
+          <div className="relative flex w-full items-center justify-between overflow-hidden rounded-xl border border-secondary/10 bg-secondary-container/20 px-4 py-2.5">
             <div className="absolute left-0 top-0 h-full w-1 bg-secondary" aria-hidden />
             <div className="text-left">
               <p className="mb-0.5 font-label text-[10px] font-extrabold uppercase tracking-widest text-on-secondary-container">{t('profile.status')}</p>
-              <p className="font-headline text-lg font-bold leading-tight text-on-secondary-fixed-variant">{user.badge_level}</p>
+              <p className="font-headline text-base font-bold leading-tight text-on-secondary-fixed-variant">{user.badge_level}</p>
             </div>
             {/* TODO(sustenance-score): Stitch shows a "Sustenance score" here. users.ranking_points
                 exists, but nothing awards points and the API doesn't return it; it needs the PRD's
                 earning rules (organic practices, compost logs, community). Until then: the plan. */}
             <div className="text-right">
               <p className="mb-0.5 font-label text-[10px] font-extrabold uppercase tracking-widest text-on-secondary-container">{t('profile.plan')}</p>
-              <p className="flex items-center justify-end gap-1 font-headline text-lg font-bold text-secondary">
+              <p className="flex items-center justify-end gap-1 font-headline text-base font-bold text-secondary">
                 {premium ? t('profile.premium') : t('profile.free')}
                 <Icon name="eco" filled className="text-sm" />
               </p>
@@ -65,12 +65,12 @@ export function ProfileScreen() {
         </section>
 
         {!f.editing ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <Group title={t('profile.groups.journal')}>
               <Row icon="language" label={t('profile.language')} value={user.language_pref === 'hi' ? 'हिन्दी' : 'English'} onClick={open} />
             </Group>
             <Group title={t('profile.groups.subscriptions')}>
-              <div className="flex min-h-11 items-center justify-between px-3 py-3">
+              <div className="flex min-h-11 items-center justify-between px-3 py-2">
                 <span className="flex items-center gap-3">
                   <Icon name="star" className="text-secondary" />
                   <span className="font-body text-sm font-bold text-on-secondary-fixed-variant">{t('profile.premiumRow')}</span>
@@ -121,7 +121,7 @@ export function ProfileScreen() {
           <button
             type="button"
             onClick={f.signOut}
-            className="min-h-11 px-6 font-label text-[11px] font-extrabold uppercase tracking-[0.2em] text-on-surface-variant transition-colors hover:text-secondary"
+            className="min-h-11 px-4 font-label text-[11px] font-extrabold uppercase tracking-[0.2em] text-on-surface-variant transition-colors hover:text-secondary"
           >
             {t('profile.signOut')}
           </button>
@@ -129,7 +129,7 @@ export function ProfileScreen() {
         <div className="flex justify-center">
           <Link
             to="/account/delete"
-            className="flex min-h-11 items-center px-6 font-label text-[11px] font-bold tracking-wide text-error transition-colors hover:underline"
+            className="flex min-h-11 items-center px-4 font-label text-[11px] font-bold tracking-wide text-error transition-colors hover:underline"
           >
             {t('profile.deleteAccount')}
           </Link>
@@ -146,7 +146,7 @@ export function ProfileScreen() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-0.5 rounded-xl bg-surface-container-low p-1.5">
-      <h2 className="px-3 py-2 font-headline text-base font-bold text-primary/80">{title}</h2>
+      <h2 className="px-3 pb-0.5 pt-1.5 font-headline text-sm font-bold text-primary/80">{title}</h2>
       {children}
     </section>
   );
@@ -157,7 +157,7 @@ function Row({ icon, label, value, onClick }: { icon: string; label: string; val
     <button
       type="button"
       onClick={onClick}
-      className="group flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-3 transition-colors hover:bg-surface-container"
+      className="group flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-surface-container"
     >
       <span className="flex items-center gap-3">
         <Icon name={icon} className="text-primary/60 group-hover:text-primary" />

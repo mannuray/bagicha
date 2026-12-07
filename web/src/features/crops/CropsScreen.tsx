@@ -22,12 +22,12 @@ export function CropsScreen() {
   return (
     <Screen nav>
       <TopBar title={t('crops.title')} />
-      <main className="space-y-5 px-4 pb-6 pt-2">
+      <main className="space-y-4 px-4 pb-4 pt-2">
         <header className="space-y-1">
           <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-secondary">
             {[user?.district, t('crops.monthSowing', { month })].filter(Boolean).join(' · ').toUpperCase()}
           </p>
-          {calendar.data && <h2 className="font-headline text-2xl font-bold text-primary">{t('crops.toSowNow', { count: open.length })}</h2>}
+          {calendar.data && <h2 className="font-headline text-xl font-bold text-primary">{t('crops.toSowNow', { count: open.length })}</h2>}
         </header>
         <div className="flex gap-2 rounded-full bg-surface-container-low p-1">
           {(['CROP', 'FLOWER'] as const).map((v) => (

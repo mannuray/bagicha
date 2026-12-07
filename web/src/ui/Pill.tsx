@@ -9,7 +9,7 @@ export function Pill({ selected, onClick, children, className }: { selected: boo
       aria-pressed={selected}
       onClick={onClick}
       className={cx(
-        'min-h-11 shrink-0 rounded-full px-5 font-label text-xs font-bold uppercase tracking-wider transition-colors duration-150',
+        'min-h-10 shrink-0 rounded-full px-3.5 font-label text-xs font-bold uppercase tracking-wider transition-colors duration-150',
         selected ? 'bg-primary text-on-primary' : 'bg-surface-container-low text-primary/70 hover:bg-surface-variant',
         className,
       )}

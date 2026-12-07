@@ -68,7 +68,7 @@ export function WeatherHero({ eyebrow, children }: { eyebrow: ReactNode; childre
             </h2>
             <p className="flex items-start justify-end gap-1">
               <Icon name={ICONS[weather.now.condition]} className={`mt-1 text-[22px] ${wash.icon}`} />
-              <span className="font-headline text-[44px] leading-none">{deg(weather.now.temp_c)}</span>
+              <span className="font-headline text-[36px] leading-none">{deg(weather.now.temp_c)}</span>
             </p>
             <p className={`font-body text-xs font-semibold ${wash.icon}`}>{t(`weather.condition.${weather.now.condition}`)}</p>
           </section>

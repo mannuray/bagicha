@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../../lib/api';
+import { queryKeys } from '../../lib/query-keys';
 import { staleAfter, useInvalidate } from '../../lib/stale';
-import { diagnoseResponseSchema, identifySchema } from './schemas';
+import { diagnoseResponseSchema, identifySchema, recentDiagnosesSchema } from './schemas';
 
 export { diagnoseResponseSchema, diagnosisSchema, identifySchema } from './schemas';
 export type { DiagnoseResponse, Identification } from './schemas';
@@ -29,4 +31,14 @@ export function useVisionApi() {
       return res;
     },
   };
+}
+
+/** The latest few diagnoses across the garden. A server without the list just shows none. */
+export function useRecentDiagnoses() {
+  const api = useApi();
+  return useQuery({
+    queryKey: queryKeys.diagnoses.recent,
+    queryFn: () => api.get('/diagnosis/outcomes?limit=5', recentDiagnosesSchema),
+    retry: false,
+  });
 }

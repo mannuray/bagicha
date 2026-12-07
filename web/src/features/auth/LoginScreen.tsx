@@ -20,9 +20,9 @@ export function LoginScreen() {
   return (
     <Screen className="flex flex-col">
       <AuthHero />
-      <main className="relative z-10 -mt-4 flex flex-1 flex-col justify-between gap-6 px-6 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
+      <main className="relative z-10 -mt-4 flex flex-1 flex-col justify-between gap-4 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)]">
         <div className="flex flex-col items-center text-center">
-          <h1 className="font-headline text-[27px] font-semibold leading-[1.2] tracking-tight text-primary">{t('auth.google.title')}</h1>
+          <h1 className="font-headline text-xl font-semibold leading-[1.2] tracking-tight text-primary">{t('auth.google.title')}</h1>
           <p className="mt-2 max-w-[20rem] font-body text-[13px] leading-relaxed text-primary/75">{t('auth.google.tagline')}</p>
           <ul className="mt-5 flex w-full flex-col gap-2 text-left">
             {POINTS.map(({ icon, key }) => (
@@ -47,7 +47,7 @@ export function LoginScreen() {
               disabled={busy}
               aria-busy={busy}
               onClick={() => void signIn()}
-              className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 font-body text-[15px] font-semibold text-[#1f2937] shadow-[0_4px_22px_rgba(23,49,36,0.08)] transition active:scale-[0.98] disabled:opacity-70"
+              className="flex w-full items-center justify-center gap-3 rounded-full bg-white px-4 py-3.5 font-body text-[15px] font-semibold text-[#1f2937] shadow-[0_4px_22px_rgba(23,49,36,0.08)] transition active:scale-[0.98] disabled:opacity-70"
             >
               <GoogleMark />
               {t('auth.google.button')}

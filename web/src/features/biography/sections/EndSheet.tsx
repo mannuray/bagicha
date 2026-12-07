@@ -20,7 +20,7 @@ export function EndSheet({ plantId, entries, now, crop = false, onClose }: { pla
   const { diagnosis, today, reason, setReason, date, setDate, note, setNote, linked, toggleLinked, save, busy, error } = useEndPlantForm(plantId, entries, now, onClose);
 
   return (
-    <section role="dialog" aria-label={t(crop ? 'biography.end.openCrop' : 'biography.end.title')} className="space-y-4 rounded-[2rem] bg-surface-container-low p-5">
+    <section role="dialog" aria-label={t(crop ? 'biography.end.openCrop' : 'biography.end.title')} className="space-y-4 rounded-[2rem] bg-surface-container-low p-4">
       <div>
         <h2 className="font-headline text-xl text-primary">{t(crop ? 'biography.end.openCrop' : 'biography.end.title')}</h2>
         <p className="mt-1 font-body text-sm text-on-surface-variant">{t('biography.end.intro')}</p>

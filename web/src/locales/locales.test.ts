@@ -12,6 +12,18 @@ const INTENTIONALLY_ENGLISH = new Set(['app.name', 'account.delete.word']);
  */
 const HINDI_PENDING_REVIEW: string[] = [
   'reminders.',
+  'journal.yourPhoto',
+  'scan.whichPlant',
+  'scan.notePlaceholder',
+  'scan.tip',
+  'scan.yourPhoto',
+  'scan.photoAdded',
+  'scan.retake',
+  'scan.recent',
+  'scan.aPlant',
+  'journal.photoAdded',
+  'journal.retake',
+  'journal.removePhoto',
   'auth.google.',
   'profile.signedInAs',
   'account.delete.goes.profile',

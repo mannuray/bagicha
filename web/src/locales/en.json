@@ -318,7 +318,10 @@
     "when": "When",
     "whenHint": "Leave blank for today.",
     "addPhoto": "Tap to add a photo",
-    "photoChosen": "Photo: {{name}}",
+    "yourPhoto": "Your photo",
+    "photoAdded": "Photo added",
+    "retake": "Retake",
+    "removePhoto": "Remove photo",
     "save": "Save to Biography",
     "types": {
       "NOTE": "Note",
@@ -559,11 +562,17 @@
       "diagnose": "What's wrong?",
       "identify": "What is this?"
     },
-    "whichTree": "Which tree",
-    "chooseTree": "Choose a tree",
+    "whichPlant": "Which plant",
     "needTree": "Choose which tree this is, so the diagnosis is saved to it.",
     "note": "Anything to add? (optional)",
+    "notePlaceholder": "Add a note (optional)…",
     "takePhoto": "Take or choose a photo",
+    "tip": "Get close to the leaf, fruit or bark",
+    "yourPhoto": "Your photo",
+    "photoAdded": "Photo added",
+    "retake": "Retake",
+    "recent": "Recent diagnoses",
+    "aPlant": "A plant",
     "submit": {
       "diagnose": "Diagnose",
       "identify": "Identify"

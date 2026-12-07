@@ -7,7 +7,7 @@ import { Icon } from './Icon';
 export function LoadingState({ label }: { label?: string }) {
   const { t } = useTranslation();
   return (
-    <div role="status" className="flex flex-col items-center gap-2 py-8 text-on-surface-variant">
+    <div role="status" className="flex flex-col items-center gap-2 py-5 text-on-surface-variant">
       <span className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" aria-hidden />
       <span className="font-body text-sm">{label ?? t('common.loading')}</span>
     </div>
@@ -16,7 +16,7 @@ export function LoadingState({ label }: { label?: string }) {
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl bg-surface-container-low px-4 py-6 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-xl bg-surface-container-low px-4 py-4 text-center">
       <span className="pebble-large flex h-12 w-12 items-center justify-center bg-surface-container-lowest text-primary">
         <Icon name="eco" filled />
       </span>
@@ -30,7 +30,7 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl bg-error-container px-4 py-5 text-center text-on-error-container">
+    <div role="alert" className="flex flex-col items-center gap-3 rounded-xl bg-error-container px-4 py-4 text-center text-on-error-container">
       <Icon name="error" />
       <p className="font-body text-sm">{messageFor(error, t)}</p>
       {onRetry && (

@@ -21,7 +21,7 @@ export function RemindersSection() {
 
   return (
     <section aria-labelledby="reminders-title" className="space-y-0.5 rounded-xl bg-surface-container-low p-1.5">
-      <h2 id="reminders-title" className="px-3 py-2 font-headline text-base font-bold text-primary/80">
+      <h2 id="reminders-title" className="px-3 pb-0.5 pt-1.5 font-headline text-sm font-bold text-primary/80">
         {t('reminders.section.title')}
       </h2>
       {permission === 'denied' && (
@@ -34,7 +34,7 @@ export function RemindersSection() {
         const id = `reminder-${slot}`;
         const current = user[SLOTS[slot].field];
         return (
-          <div key={slot} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2">
+          <div key={slot} className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-0.5">
             <span className="flex items-center gap-3">
               <Icon name={slot === 'morning' ? 'wb_twilight' : 'wb_sunny'} className="text-primary/60" />
               <label htmlFor={id} className="font-body text-sm font-bold tracking-tight text-on-surface">

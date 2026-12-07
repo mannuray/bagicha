@@ -80,9 +80,9 @@ function UpdateRequired({ port }: { port: UpdaterPort }) {
     if (!started) await port.openStore().catch(() => undefined);
   };
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-surface px-8 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-surface px-8 text-center">
       <BagichaLogo size={72} />
-      <h1 className="font-headline text-2xl font-bold text-primary">{t('appUpdate.required.title')}</h1>
+      <h1 className="font-headline text-xl font-bold text-primary">{t('appUpdate.required.title')}</h1>
       <p className="max-w-[20rem] font-body text-sm text-on-surface-variant">{t('appUpdate.required.body')}</p>
       <Button onClick={() => void update()}>{t('appUpdate.required.button')}</Button>
     </main>

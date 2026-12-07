@@ -24,8 +24,8 @@ describe('what each change makes stale, in one place', () => {
     expect(staleAfter.taskChange('p1')).toEqual(expect.arrayContaining([queryKeys.plants.tasks('p1'), queryKeys.plants.cycles('p1')]));
   });
 
-  it('a diagnosis refreshes the plant\'s tasks and record', () => {
-    expect(staleAfter.diagnosis('p1')).toEqual([queryKeys.plants.tasks('p1'), queryKeys.plants.timelineAll('p1'), queryKeys.tasks.mineAll]);
+  it('a diagnosis refreshes the plant\'s tasks and record, and the recent diagnoses', () => {
+    expect(staleAfter.diagnosis('p1')).toEqual([queryKeys.plants.tasks('p1'), queryKeys.plants.timelineAll('p1'), queryKeys.tasks.mineAll, queryKeys.diagnoses.recent]);
   });
 });
 

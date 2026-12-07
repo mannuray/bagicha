@@ -132,7 +132,7 @@ export function ClosedTaskCard({ task, now, showPlant = true }: { task: Task; no
   const { t } = useTranslation();
   const label = closedLabel(task, now);
   return (
-    <article aria-label={task.title} className="rounded-[2rem_2.5rem_2rem_1.5rem] bg-surface px-5 py-4">
+    <article aria-label={task.title} className="rounded-[2rem_2.5rem_2rem_1.5rem] bg-surface px-4 py-4">
       <h3 className="font-headline text-lg font-bold text-on-surface-variant line-through decoration-1">{task.title}</h3>
       <p className="font-label text-xs font-bold uppercase tracking-wider text-outline">
         {[showPlant ? task.tree_name : null, t(`tasks.closed.${label.key}`, { count: label.count })].filter(Boolean).join(' · ')}

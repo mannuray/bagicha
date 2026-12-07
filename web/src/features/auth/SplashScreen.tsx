@@ -12,7 +12,7 @@ export function SplashScreen() {
   useSplashRedirect();
 
   return (
-    <div className="relative flex min-h-dvh select-none flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-primary via-[#152a1f] to-[#122218] px-6 text-center text-[#fbf8f2]">
+    <div className="relative flex min-h-dvh select-none flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-primary via-[#152a1f] to-[#122218] px-4 text-center text-[#fbf8f2]">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         <img src={leaves} alt="" className="h-full w-full scale-105 object-cover object-center opacity-30 mix-blend-luminosity" />
         {/* Morning sun from the top right. */}
@@ -23,7 +23,7 @@ export function SplashScreen() {
         <div className="absolute bottom-1/3 right-1/4 h-1.5 w-1.5 rounded-full bg-white/50 blur-[0.5px]" />
       </div>
 
-      <div className="relative mb-8 flex items-center justify-center">
+      <div className="relative mb-5 flex items-center justify-center">
         <div className="splash-aura absolute h-28 w-28 rounded-full bg-[#e8f5e9]/10 blur-xl" aria-hidden />
         <div className="absolute h-36 w-36 rounded-full bg-[#c6ca98]/10 blur-2xl" aria-hidden />
         <BagichaLogo size={80} className="relative drop-shadow-xl" />

@@ -11,7 +11,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.label')}
-      className="glass-panel fixed bottom-0 left-1/2 z-50 w-full max-w-[480px] -translate-x-1/2 rounded-t-[1.75rem] border-t border-outline-variant/30 bg-surface-bright/85 px-3 pb-3 pt-2 shadow-[0_-8px_24px_rgba(28,28,25,0.08)]"
+      className="glass-panel fixed bottom-0 left-1/2 z-50 w-full max-w-[480px] -translate-x-1/2 rounded-t-[1.75rem] border-t border-outline-variant/30 bg-surface-bright/85 px-3 pb-1.5 pt-1 shadow-[0_-8px_24px_rgba(28,28,25,0.08)]"
     >
       <ul className="flex items-center justify-around">
         {tabs.map((tab) => (
@@ -21,7 +21,7 @@ export function BottomNav() {
               end={tab.end}
               className={({ isActive }) =>
                 cx(
-                  'flex min-h-11 flex-col items-center justify-center rounded-[1.5rem] px-4 py-1 transition-colors',
+                  'flex min-h-11 flex-col items-center justify-center rounded-[1.5rem] px-4 py-0.5 transition-colors',
                   isActive ? 'bg-primary-gradient text-on-primary shadow-lg' : 'text-primary/60',
                 )
               }

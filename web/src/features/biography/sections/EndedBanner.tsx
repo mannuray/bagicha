@@ -39,7 +39,7 @@ export function EndedBanner({ plant, crop = false }: { plant: PlantDetail; crop?
       <div className="flex flex-wrap gap-3">
         {/* A crop's next season starts from the crop calendar, not the tree form. */}
         {!plant.replaced_by && !crop && (
-          <Link to={`/plants/new?replaces=${plant.id}`} className="bg-primary-gradient inline-flex min-h-11 items-center rounded-full px-5 font-label text-sm font-bold text-on-primary">
+          <Link to={`/plants/new?replaces=${plant.id}`} className="bg-primary-gradient inline-flex min-h-11 items-center rounded-full px-4 font-label text-sm font-bold text-on-primary">
             {t('biography.end.replace')}
           </Link>
         )}
