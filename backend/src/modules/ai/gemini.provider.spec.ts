@@ -116,14 +116,22 @@ describe('GeminiProvider.chat', () => {
     description: 'Suggest a reminder',
     parameters: { type: 'object', properties: { title: { type: 'string' } } },
   };
-  type Reply = { text: string; calls?: { name: string; args: object }[] };
+  type Reply = {
+    text: string;
+    calls?: { name: string; args: object }[];
+    content?: object;
+  };
 
   function chatBuild(replies: Reply[] | Error) {
     const generateContent = jest.fn(() => {
       if (replies instanceof Error) return Promise.reject(replies);
       const next = replies.shift() ?? { text: '' };
       return Promise.resolve({
-        response: { text: () => next.text, functionCalls: () => next.calls },
+        response: {
+          text: () => next.text,
+          functionCalls: () => next.calls,
+          candidates: next.content ? [{ content: next.content }] : undefined,
+        },
       });
     });
     const getGenerativeModel = jest.fn(() => ({ generateContent }));
@@ -265,6 +273,21 @@ describe('GeminiProvider.chat', () => {
         ],
       },
     ]);
+  });
+
+  it('replays the model’s own tool-call turn, keeping its thought signature (Gemini 3 needs it)', async () => {
+    const call = { name: 'propose_reminder', args: { title: 'Check' } };
+    const modelTurn = {
+      role: 'model',
+      parts: [{ functionCall: call, thoughtSignature: 'sig-1' }],
+    };
+    const { provider, generateContent } = chatBuild([
+      { text: '', calls: [call], content: modelTurn },
+      { text: 'Added.' },
+    ]);
+    await provider.chat(request);
+    const second = (generateContent.mock.calls[1] as any)[0].contents;
+    expect(second.at(-2)).toEqual(modelTurn);
   });
 
   it('maps a failed call to AI_PROVIDER_ERROR and records the error', async () => {

@@ -100,7 +100,9 @@ export class GeminiProvider extends AiProvider {
           if (!text.trim() && toolCalls.length > 0) {
             const followUp: Content[] = [
               ...contents,
-              {
+              // The model's own turn, as sent: Gemini 3 refuses tool calls
+              // replayed without their thought signatures.
+              first.candidates?.[0]?.content ?? {
                 role: 'model',
                 parts: toolCalls.map((c) => ({ functionCall: c })),
               },
