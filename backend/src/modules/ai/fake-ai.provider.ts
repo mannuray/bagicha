@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { AiJsonRequest, AiProvider } from './ai-provider';
+import {
+  AiChatReply,
+  AiChatRequest,
+  AiJsonRequest,
+  AiProvider,
+  AiToolCall,
+} from './ai-provider';
 
 const RESPONSES: Record<AiJsonRequest['feature'], Record<string, unknown>> = {
   identify: {
@@ -31,6 +37,42 @@ const RESPONSES: Record<AiJsonRequest['feature'], Record<string, unknown>> = {
   },
 };
 
+const CHAT_TRIGGERS: Array<[string, AiToolCall]> = [
+  [
+    'remind',
+    {
+      name: 'propose_reminder',
+      args: {
+        title: 'Check the wound',
+        due_in_days: 7,
+        type: 'INSPECT',
+        why: 'See if gum returns',
+      },
+    },
+  ],
+  [
+    'story',
+    {
+      name: 'propose_story_entry',
+      args: {
+        type: 'TREATMENT',
+        text: 'Scraped the wound and painted Bordeaux paste',
+      },
+    },
+  ],
+  [
+    'diagnose',
+    {
+      name: 'propose_diagnosis',
+      args: {
+        primary_issue: 'DISEASE',
+        severity: 'MEDIUM',
+        summary: 'Gummosis with borer damage',
+      },
+    },
+  ],
+];
+
 /**
  * Deterministic AI for end-to-end runs (AI_PROVIDER=fake). Env validation
  * refuses it in production, so it can never answer a real user.
@@ -39,5 +81,14 @@ const RESPONSES: Record<AiJsonRequest['feature'], Record<string, unknown>> = {
 export class FakeAiProvider extends AiProvider {
   generateJson(request: AiJsonRequest): Promise<Record<string, unknown>> {
     return Promise.resolve(structuredClone(RESPONSES[request.feature]));
+  }
+
+  /** Words in the last gardener message pick the cards, so tests can drive them. */
+  chat(request: AiChatRequest): Promise<AiChatReply> {
+    const last = request.turns.at(-1)?.text.toLowerCase() ?? '';
+    const toolCalls = CHAT_TRIGGERS.filter(([word]) => last.includes(word)).map(
+      ([, call]) => structuredClone(call),
+    );
+    return Promise.resolve({ text: 'Fake plant-chat reply.', toolCalls });
   }
 }

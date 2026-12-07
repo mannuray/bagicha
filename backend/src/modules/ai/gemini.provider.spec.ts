@@ -108,3 +108,134 @@ describe('GeminiProvider', () => {
     expect(metrics.aiCall).toHaveBeenCalledWith('diagnose', 'error');
   });
 });
+
+describe('GeminiProvider.chat', () => {
+  const env = { GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-test' };
+  const tool = {
+    name: 'propose_reminder',
+    description: 'Suggest a reminder',
+    parameters: { type: 'object', properties: { title: { type: 'string' } } },
+  };
+  type Reply = { text: string; calls?: { name: string; args: object }[] };
+
+  function chatBuild(replies: Reply[] | Error) {
+    const generateContent = jest.fn(() => {
+      if (replies instanceof Error) return Promise.reject(replies);
+      const next = replies.shift() ?? { text: '' };
+      return Promise.resolve({
+        response: { text: () => next.text, functionCalls: () => next.calls },
+      });
+    });
+    const getGenerativeModel = jest.fn(() => ({ generateContent }));
+    const factory: GeminiClientFactory = jest.fn(
+      () => ({ getGenerativeModel }) as any,
+    );
+    const metrics = { aiCall: jest.fn() };
+    const config = { get: (k: string) => (env as any)[k] } as ConfigService;
+    const logger = {
+      warn: jest.fn(),
+      error: jest.fn(),
+    } as unknown as PinoLogger;
+    const provider = new GeminiProvider(
+      config,
+      metrics as unknown as Metrics,
+      factory,
+      logger,
+    );
+    return { provider, generateContent, getGenerativeModel, metrics };
+  }
+
+  const request = {
+    feature: 'plant_chat' as const,
+    system: 'You help with one plant.',
+    tools: [tool],
+    turns: [
+      { role: 'user' as const, text: 'Gum on the trunk' },
+      { role: 'model' as const, text: 'Scrape it.' },
+      {
+        role: 'user' as const,
+        text: 'Done, look',
+        images: [{ data: 'abc', mimeType: 'image/jpeg' }],
+      },
+    ],
+  };
+
+  it('sends the rules, the tools and the history in order, with a 60 s timeout', async () => {
+    const { provider, getGenerativeModel, generateContent } = chatBuild([
+      { text: 'Looks clean.' },
+    ]);
+    await provider.chat(request);
+    expect(getGenerativeModel).toHaveBeenCalledWith(
+      {
+        model: 'gemini-test',
+        systemInstruction: 'You help with one plant.',
+        tools: [{ functionDeclarations: [tool] }],
+      },
+      { timeout: 60_000 },
+    );
+    expect(generateContent).toHaveBeenCalledWith({
+      contents: [
+        { role: 'user', parts: [{ text: 'Gum on the trunk' }] },
+        { role: 'model', parts: [{ text: 'Scrape it.' }] },
+        {
+          role: 'user',
+          parts: [
+            { text: 'Done, look' },
+            { inlineData: { data: 'abc', mimeType: 'image/jpeg' } },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('returns the reply text and the tool calls, and records ok', async () => {
+    const { provider, generateContent, metrics } = chatBuild([
+      {
+        text: 'Paint it now.',
+        calls: [{ name: 'propose_reminder', args: { title: 'Check' } }],
+      },
+    ]);
+    await expect(provider.chat(request)).resolves.toEqual({
+      text: 'Paint it now.',
+      toolCalls: [{ name: 'propose_reminder', args: { title: 'Check' } }],
+    });
+    expect(generateContent).toHaveBeenCalledTimes(1);
+    expect(metrics.aiCall).toHaveBeenCalledWith('plant_chat', 'ok');
+  });
+
+  it('asks once more for words when the model only called tools', async () => {
+    const call = { name: 'propose_reminder', args: { title: 'Check' } };
+    const { provider, generateContent } = chatBuild([
+      { text: '', calls: [call] },
+      { text: 'I added a card for that.' },
+    ]);
+    await expect(provider.chat(request)).resolves.toEqual({
+      text: 'I added a card for that.',
+      toolCalls: [call],
+    });
+    expect(generateContent).toHaveBeenCalledTimes(2);
+    const second = (generateContent.mock.calls[1] as any)[0].contents;
+    expect(second.slice(-2)).toEqual([
+      { role: 'model', parts: [{ functionCall: call }] },
+      {
+        role: 'function',
+        parts: [
+          {
+            functionResponse: {
+              name: 'propose_reminder',
+              response: { shown_to_gardener_as_card: true },
+            },
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('maps a failed call to AI_PROVIDER_ERROR and records the error', async () => {
+    const { provider, metrics } = chatBuild(new Error('boom'));
+    await expect(provider.chat(request)).rejects.toMatchObject({
+      reason: 'AI_PROVIDER_ERROR',
+    });
+    expect(metrics.aiCall).toHaveBeenCalledWith('plant_chat', 'error');
+  });
+});

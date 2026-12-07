@@ -7,7 +7,7 @@ import {
   ObservableResult,
 } from '@opentelemetry/api';
 
-export type AiFeature = 'identify' | 'diagnose' | 'ask_ai';
+export type AiFeature = 'identify' | 'diagnose' | 'ask_ai' | 'plant_chat';
 export type AiOutcome = 'ok' | 'invalid_response' | 'error' | 'not_configured';
 
 /** The one place business metrics are defined and emitted. */
