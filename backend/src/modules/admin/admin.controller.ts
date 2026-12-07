@@ -19,6 +19,8 @@ import { AdminUsersService } from './admin-users.service';
 import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminAuditService } from './admin-audit.service';
 import { AuditQueryDto } from './dto/audit-query.dto';
+import { AdminCatalogueService } from './admin-catalogue.service';
+import { CatalogueQueryDto } from './dto/catalogue-query.dto';
 import { ADMIN_JWT, type AuthedAdminRequest } from './admin-token';
 import { AdminLoginDto } from './dto/admin-login.dto';
 import { SearchUsersQueryDto } from './dto/search-users.dto';
@@ -96,5 +98,29 @@ export class AdminAuditController {
   @Get()
   list(@Query() query: AuditQueryDto) {
     return this.audit.page(query.action, query);
+  }
+}
+
+@Controller('admin/catalogue')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminCatalogueController {
+  constructor(private readonly catalogue: AdminCatalogueService) {}
+
+  /** The catalogue version and how many entries are draft, approved, retired. */
+  @Get()
+  summary() {
+    return this.catalogue.summary();
+  }
+
+  /** One kind's entries, all statuses, 20 a page. */
+  @Get(':kind')
+  list(@Param('kind') kind: string, @Query() query: CatalogueQueryDto) {
+    return this.catalogue.list(kind, query, query);
+  }
+
+  /** One entry, laid out for reading; an unreadable one says why. */
+  @Get(':kind/:key')
+  entry(@Param('kind') kind: string, @Param('key') key: string) {
+    return this.catalogue.entry(kind, key);
   }
 }

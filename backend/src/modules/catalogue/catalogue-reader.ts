@@ -27,6 +27,8 @@ import type {
 /** Every catalogue row in Neon, drafts included, each checked on its own. */
 export interface CatalogueInventory {
   version: number;
+  /** Each crop row's kind column (CROP or FLOWER), kept even when the row can't be read. */
+  cropKinds: Record<string, 'CROP' | 'FLOWER'>;
   crops: CheckedEntry<CropSeed>[];
   methods: CheckedEntry<MethodSeed>[];
   careSteps: CheckedEntry<CareStepSeed>[];
@@ -54,6 +56,9 @@ export class CatalogueReader {
     ]);
     return {
       version,
+      cropKinds: Object.fromEntries(
+        seed.crops.map((crop) => [crop.id, crop.kind]),
+      ),
       crops: checkEntries(seed.crops, cropSeedSchema, by('id')),
       methods: checkEntries(seed.methods, methodSeedSchema, byKey),
       careSteps: checkEntries(seed.careSteps, careStepSeedSchema, byKey),

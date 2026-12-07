@@ -52,4 +52,15 @@ describe('CatalogueReader', () => {
     expect(crops[1].problems.join(' ')).toContain('windows');
     expect(crops[2].value).not.toBeNull();
   });
+
+  it("keeps each crop row's kind column, even when the row cannot be read", async () => {
+    const [first, ...rest] = CATALOGUE_SEED.crops;
+    const seed = {
+      ...CATALOGUE_SEED,
+      crops: [{ id: 'zz', kind: 'FLOWER', status: 'DRAFT' }, first, ...rest],
+    } as unknown as CatalogueSeed;
+    const { cropKinds } = await setup(seed).reader.inventory();
+    expect(cropKinds.zz).toBe('FLOWER');
+    expect(cropKinds[first.id]).toBe(first.kind);
+  });
 });
