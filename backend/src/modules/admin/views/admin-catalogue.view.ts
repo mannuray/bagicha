@@ -99,87 +99,95 @@ function item(
   };
 }
 
-/** The lines of one list, in catalogue order. */
-export function shelfOf(
-  kind: CatalogueKind,
-  inv: CatalogueInventory,
-): ShelfItem[] {
-  switch (kind) {
-    case 'crops':
-    case 'flowers': {
-      const wanted = kind === 'crops' ? 'CROP' : 'FLOWER';
-      const journeys = new Map(
-        inv.methods.flatMap((m) =>
-          m.value ? [[m.key, m.value.journey] as const] : [],
-        ),
-      );
-      return inv.crops
-        .filter((e) => (e.value?.kind ?? rawKind(inv, e.key)) === wanted)
-        .map((e) =>
-          item(
-            e,
-            e.value && {
-              name: e.value.name,
-              hindi_name: e.value.hi?.name ?? null,
-              family: e.value.family,
-              journey: journeys.get(e.value.method) ?? null,
-            },
-            e.value?.aliases,
-          ),
-        );
-    }
-    case 'fruit-types':
-      return inv.fruitTypes.map((e) => {
-        const plain = plainEntry(inv, e.key);
-        return item(
-          e,
-          e.value && {
-            name: plain?.display_name ?? e.key,
-            hindi_name: plain?.hi?.display_name ?? null,
-            family: null,
-            journey: null,
-          },
-          e.value?.match_aliases,
-        );
-      });
-    case 'perennial-flowers':
-      return inv.perennialFlowers.map((e) =>
+/** How one kind is listed and opened; a new kind is one more entry in KINDS. */
+interface KindView {
+  shelf(inv: CatalogueInventory): ShelfItem[];
+  entry(value: never, inv: CatalogueInventory): unknown;
+}
+
+const plainFields = (name: string) => ({
+  name,
+  hindi_name: null,
+  family: null,
+  journey: null,
+});
+
+function cropShelf(wanted: 'CROP' | 'FLOWER') {
+  return (inv: CatalogueInventory): ShelfItem[] => {
+    const journeys = new Map(
+      inv.methods.flatMap((m) =>
+        m.value ? [[m.key, m.value.journey] as const] : [],
+      ),
+    );
+    return inv.crops
+      .filter((e) => (e.value?.kind ?? rawKind(inv, e.key)) === wanted)
+      .map((e) =>
         item(
           e,
           e.value && {
             name: e.value.name,
             hindi_name: e.value.hi?.name ?? null,
-            family: null,
-            journey: null,
+            family: e.value.family,
+            journey: journeys.get(e.value.method) ?? null,
           },
           e.value?.aliases,
         ),
       );
-    case 'season-guide':
-      return inv.seasonGuide.map((e) =>
+  };
+}
+
+const asIs = (value: { status: CatalogueStatus }) => withoutStatus(value);
+
+const KINDS: Record<CatalogueKind, KindView> = {
+  crops: { shelf: cropShelf('CROP'), entry: cropEntry },
+  flowers: { shelf: cropShelf('FLOWER'), entry: cropEntry },
+  'fruit-types': {
+    shelf: (inv) =>
+      inv.fruitTypes.map((e) => {
+        const plain = plainEntry(inv, e.key);
+        return item(
+          e,
+          e.value && {
+            ...plainFields(plain?.display_name ?? e.key),
+            hindi_name: plain?.hi?.display_name ?? null,
+          },
+          e.value?.match_aliases,
+        );
+      }),
+    entry: fruitTypeEntry,
+  },
+  'perennial-flowers': {
+    shelf: (inv) =>
+      inv.perennialFlowers.map((e) =>
         item(
           e,
           e.value && {
-            name: e.key,
-            hindi_name: null,
-            family: null,
-            journey: null,
+            ...plainFields(e.value.name),
+            hindi_name: e.value.hi?.name ?? null,
           },
+          e.value?.aliases,
         ),
-      );
-    case 'advice':
-      return inv.advice.map((e) =>
-        item(
-          e,
-          e.value && {
-            name: e.key,
-            hindi_name: null,
-            family: null,
-            journey: null,
-          },
-        ),
-      );
-  }
+      ),
+    entry: asIs,
+  },
+  'season-guide': {
+    shelf: (inv) =>
+      inv.seasonGuide.map((e) => item(e, e.value && plainFields(e.key))),
+    entry: asIs,
+  },
+  advice: {
+    shelf: (inv) =>
+      inv.advice.map((e) => item(e, e.value && plainFields(e.key))),
+    entry: asIs,
+  },
+};
+
+/** The lines of one list, in catalogue order. */
+export function shelfOf(
+  kind: CatalogueKind,
+  inv: CatalogueInventory,
+): ShelfItem[] {
+  return KINDS[kind].shelf(inv);
 }
 
 /** A crop row that can't be read still sorts by the kind column the reader kept. */
@@ -255,12 +263,6 @@ export function toEntry(
   const head = { key: checked.key, kind, status: checked.status };
   if (!checked.value)
     return { ...head, readable: false, problems: checked.problems };
-  const value = checked.value as never;
-  const entry =
-    kind === 'crops' || kind === 'flowers'
-      ? cropEntry(value, inv)
-      : kind === 'fruit-types'
-        ? fruitTypeEntry(value, inv)
-        : withoutStatus(value as { status: CatalogueStatus });
+  const entry = KINDS[kind].entry(checked.value as never, inv);
   return { ...head, readable: true, entry };
 }
