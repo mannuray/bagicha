@@ -9,12 +9,7 @@ import type {
 } from '../../catalogue';
 import { climateGroupFor } from '../../plant-ledger';
 import { DISTRICTS, regionFor } from '../../regions';
-
-/** Where a gardener's profile places them: what `regionFor` reads. */
-export interface GardenerPlace {
-  region_cluster: RegionCluster | null;
-  district: string | null;
-}
+import type { GardenerPlace } from '../admin-insights.repository';
 
 export interface AdminRegionRow {
   key: RegionCluster;
@@ -55,9 +50,21 @@ function statesOf(region: RegionCluster): AdminRegion['state_list'] {
     .sort((a, b) => byName(a.name, b.name));
 }
 
+/** Gardeners per region, resolving each group's district once. */
+function gardenersByRegion(
+  places: GardenerPlace[],
+): Map<RegionCluster, number> {
+  const counts = new Map<RegionCluster, number>();
+  for (const p of places) {
+    const region = regionFor(p);
+    counts.set(region, (counts.get(region) ?? 0) + p.count);
+  }
+  return counts;
+}
+
 function rowOf(
   region: RegionCluster,
-  places: GardenerPlace[],
+  gardeners: Map<RegionCluster, number>,
 ): AdminRegionRow & { state_list: AdminRegion['state_list'] } {
   const state_list = statesOf(region);
   return {
@@ -65,15 +72,16 @@ function rowOf(
     climate_group: climateGroupFor(region),
     states: state_list.length,
     districts: state_list.reduce((n, s) => n + s.districts.length, 0),
-    gardeners: places.filter((p) => regionFor(p) === region).length,
+    gardeners: gardeners.get(region) ?? 0,
     state_list,
   };
 }
 
 /** Every region, in enum order, with how many gardeners it holds. */
 export function toRegionRows(places: GardenerPlace[]): AdminRegionRow[] {
+  const gardeners = gardenersByRegion(places);
   return REGIONS.map((region) => {
-    const { state_list: _states, ...row } = rowOf(region, places);
+    const { state_list: _states, ...row } = rowOf(region, gardeners);
     return row;
   });
 }
@@ -115,7 +123,7 @@ export function toRegion(
     family;
   const guide = inv.seasonGuide.find((g) => g.key === region);
   return {
-    ...rowOf(region, places),
+    ...rowOf(region, gardenersByRegion(places)),
     fruit_types: shownCare(inv).flatMap(([family, { value, status }]) => {
       const here = careIn(value, region);
       return here

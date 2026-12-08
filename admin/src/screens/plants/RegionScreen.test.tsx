@@ -37,6 +37,18 @@ describe('region page', () => {
     expect(screen.getByRole('link', { name: 'View season tips' })).toHaveAttribute('href', '/plants/season-guide/EAST_INDIA');
   });
 
+  it('says when a region has no tree care or season tips yet', async () => {
+    server.use(
+      http.get(`${API}/admin/reference/regions/HILLS_COOL`, () =>
+        ok({ ...EAST, key: 'HILLS_COOL', climate_group: 'HILLS', gardeners: 0, fruit_types: [], season_guide: null }),
+      ),
+    );
+    renderApp('/plants/reference/regions/HILLS_COOL');
+    expect(await screen.findByText('No tree care for this region yet')).toBeInTheDocument();
+    expect(screen.getByText('No season tips for this region yet')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Gardeners' })).getByText('0')).toBeInTheDocument();
+  });
+
   it('says when there is no such region', async () => {
     server.use(http.get(`${API}/admin/reference/regions/MARS`, () => fail(404, 'REGION_NOT_FOUND')));
     renderApp('/plants/reference/regions/MARS');

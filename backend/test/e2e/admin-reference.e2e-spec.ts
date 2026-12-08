@@ -9,6 +9,8 @@ import { clearRateLimitKeys, resetDb, seedUser, tokenFor } from './fixtures';
 
 const PASSWORD = 'a long test password';
 const BAD_METHOD = 'ZZ_ADMIN_TEST_METHOD';
+const DRAFT_CROP = 'zz_admin_ref_draft';
+const BAD_CROP = 'zz_admin_ref_bad';
 const REGION_ORDER = [
   'NORTH_INDIA',
   'EAST_INDIA',
@@ -55,6 +57,9 @@ describe('admin reference', () => {
 
   afterEach(async () => {
     await prisma.catalogueMethod.deleteMany({ where: { key: BAD_METHOD } });
+    await prisma.catalogueCrop.deleteMany({
+      where: { id: { in: [DRAFT_CROP, BAD_CROP] } },
+    });
   });
 
   afterAll(async () => {
@@ -200,6 +205,51 @@ describe('admin reference', () => {
       expect(stake.title).toContain('{name}');
       expect(stake.label_title).toEqual(expect.any(String));
       expect(stake.used_by).toContainEqual(tomato);
+    });
+
+    it('lists a draft crop with its status and leaves out a crop it cannot read', async () => {
+      const {
+        id: _id,
+        created_at: _c,
+        updated_at: _u,
+        ...tomatoRow
+      } = await prisma.catalogueCrop.findUniqueOrThrow({
+        where: { id: 'tomato' },
+      });
+      await prisma.catalogueCrop.create({
+        data: {
+          ...tomatoRow,
+          id: DRAFT_CROP,
+          name: 'Draft tomato',
+          status: 'DRAFT',
+          sort_order: 9998,
+          data: tomatoRow.data ?? {},
+        },
+      });
+      await prisma.catalogueCrop.create({
+        data: {
+          id: BAD_CROP,
+          kind: 'CROP',
+          name: 'Bad crop',
+          family: 'Testaceae',
+          method: 'NURSERY_TRANSPLANT',
+          status: 'DRAFT',
+          sort_order: 9999,
+          data: {},
+        },
+      });
+      const nursery = (await get('/methods')).body.data.find(
+        (m: { key: string }) => m.key === 'NURSERY_TRANSPLANT',
+      );
+      expect(nursery.used_by).toContainEqual({
+        key: DRAFT_CROP,
+        name: 'Draft tomato',
+        kind: 'crops',
+        status: 'DRAFT',
+      });
+      expect(
+        nursery.used_by.some((c: { key: string }) => c.key === BAD_CROP),
+      ).toBe(false);
     });
 
     it('lists a method row it cannot read', async () => {

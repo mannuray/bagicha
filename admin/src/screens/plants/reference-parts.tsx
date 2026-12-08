@@ -3,8 +3,8 @@ import { Link } from 'react-router';
 import type { UsedBy } from '../../lib/reference-schemas';
 import { humanize } from '../../lib/words';
 
-/** A titled table in a card; the last column is left for the row's View button. */
-export function Table({ label, columns, children }: { label: string; columns: string[]; children: ReactNode }) {
+/** A titled table in a card; with `viewable`, a last column holds each row's View button. */
+export function Table({ label, columns, viewable = false, children }: { label: string; columns: string[]; viewable?: boolean; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-3xl bg-surface-container-lowest shadow-sm">
       <table aria-label={label} className="w-full text-left font-body text-sm text-on-surface">
@@ -15,9 +15,11 @@ export function Table({ label, columns, children }: { label: string; columns: st
                 {c}
               </th>
             ))}
-            <th scope="col" className="px-4 py-3">
-              <span className="sr-only">Open</span>
-            </th>
+            {viewable && (
+              <th scope="col" className="px-4 py-3">
+                <span className="sr-only">Open</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>{children}</tbody>
@@ -28,7 +30,7 @@ export function Table({ label, columns, children }: { label: string; columns: st
 
 export const CELL = 'px-4 py-3 align-top';
 
-/** The crops using a method or care step, each linked to its page. */
+/** The crops using a method or care step, each linked to its page; a draft or retired one says so. */
 export function UsedByLinks({ crops }: { crops: UsedBy[] }) {
   if (crops.length === 0) return <span className="text-on-surface-variant">—</span>;
   return (
@@ -39,12 +41,14 @@ export function UsedByLinks({ crops }: { crops: UsedBy[] }) {
           to={`/plants/${c.kind}/${encodeURIComponent(c.key)}`}
           className="rounded-full bg-surface-container px-2.5 py-0.5 font-label text-xs text-primary hover:bg-surface-container-high"
         >
-          {c.name}
+          {c.status === 'APPROVED' ? c.name : `${c.name} (${STATUS_WORDS[c.status]})`}
         </Link>
       ))}
     </span>
   );
 }
+
+const STATUS_WORDS = { DRAFT: 'Draft', RETIRED: 'Retired' } as const;
 
 export const CLIMATE_WORDS = { PLAINS: 'Plains', PENINSULAR: 'Peninsular', HILLS: 'Hills' } as const;
 

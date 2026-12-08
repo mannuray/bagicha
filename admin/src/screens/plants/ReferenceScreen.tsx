@@ -37,7 +37,7 @@ function Regions() {
   const regions = useList(queryKeys.referenceRegions, '/admin/reference/regions', regionRowSchema);
   if (!regions.data) return <States query={regions} />;
   return (
-    <Table label="Regions" columns={['Region', 'Climate group', 'States', 'Districts', 'Gardeners']}>
+    <Table label="Regions" viewable columns={['Region', 'Climate group', 'States', 'Districts', 'Gardeners']}>
       {regions.data.map((r) => (
         <tr key={r.key} className="border-t border-outline-variant/40">
           <td className={cx(CELL, 'font-bold')}>{regionName(r.key)}</td>
@@ -72,7 +72,6 @@ function Methods() {
           <td className={CELL}>
             <StatusBadge status={m.status} />
           </td>
-          <td className={CELL} />
         </tr>
       ))}
     </Table>
@@ -95,7 +94,6 @@ function CareSteps() {
           <td className={CELL}>
             <StatusBadge status={s.status} />
           </td>
-          <td className={CELL} />
         </tr>
       ))}
     </Table>

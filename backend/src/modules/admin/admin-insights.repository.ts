@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import type { RegionCluster } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import type { GardenerPlace } from './views/admin-reference.view';
 
 /**
  * Read-only counts for the admin console, across users, plants, scans and
@@ -17,6 +17,13 @@ export interface DashboardCounts {
   plants_growing: number;
   scans_7d: number;
   plant_chat: { users_on: number; messages_today: number };
+}
+
+/** A group of gardeners with the same chosen region and district. */
+export interface GardenerPlace {
+  region_cluster: RegionCluster | null;
+  district: string | null;
+  count: number;
 }
 
 /** A plant still growing, with only what says what it is. */
@@ -87,11 +94,17 @@ export class AdminInsightsRepository {
     return { growing, ended };
   }
 
-  /** Every gardener's chosen region and district: where `regionFor` places them. */
-  gardenerPlaces(): Promise<GardenerPlace[]> {
-    return this.prisma.user.findMany({
-      select: { region_cluster: true, district: true },
+  /** How many gardeners share each chosen region and district: what `regionFor` reads. */
+  async gardenerPlaces(): Promise<GardenerPlace[]> {
+    const groups = await this.prisma.user.groupBy({
+      by: ['region_cluster', 'district'],
+      _count: { _all: true },
     });
+    return groups.map((g) => ({
+      region_cluster: g.region_cluster,
+      district: g.district,
+      count: g._count._all,
+    }));
   }
 
   /** Plants not ended, optionally only those of gardeners in `district` (any letter case). */

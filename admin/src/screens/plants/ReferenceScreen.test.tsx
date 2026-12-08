@@ -11,7 +11,10 @@ const REGIONS = [
   { key: 'HILLS_COOL', climate_group: 'HILLS', states: 4, districts: 40, gardeners: 0 },
 ];
 const METHODS = [
-  { key: 'NURSERY_TRANSPLANT', status: 'APPROVED', readable: true, label: 'Nursery, then transplant', journey: 'NURSERY', short: 'nursery', material: null, used_by: [TOMATO] },
+  {
+    key: 'NURSERY_TRANSPLANT', status: 'APPROVED', readable: true, label: 'Nursery, then transplant', journey: 'NURSERY', short: 'nursery', material: null,
+    used_by: [TOMATO, { key: 'zz_new', name: 'New tomato', kind: 'crops', status: 'DRAFT' }],
+  },
   { key: 'ZZ_BAD', status: 'DRAFT', readable: false, label: null, journey: null, short: null, material: null, used_by: [] },
 ];
 const CARE_STEPS = [
@@ -51,6 +54,9 @@ describe('plant reference', () => {
     const row = (await screen.findByText('Nursery, then transplant')).closest('tr')!;
     expect(within(row).getByText('Nursery')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: 'Tomato' })).toHaveAttribute('href', '/plants/crops/tomato');
+    expect(within(row).getByRole('link', { name: 'New tomato (Draft)' })).toHaveAttribute('href', '/plants/crops/zz_new');
+    const table = screen.getByRole('table', { name: 'Growing methods' });
+    expect(within(table).queryByText('Open')).not.toBeInTheDocument();
     const bad = screen.getByText('ZZ_BAD').closest('tr')!;
     expect(within(bad).getByText("Can't be read")).toBeInTheDocument();
   });

@@ -12,7 +12,7 @@ import { CELL, CLIMATE_WORDS, Table, regionName } from './reference-parts';
 function FruitTrees({ region }: { region: Region }) {
   if (region.fruit_types.length === 0) return <p className="font-body text-sm text-on-surface-variant">No tree care for this region yet</p>;
   return (
-    <Table label="Fruit trees" columns={['Fruit tree', 'Calendar', 'Status']}>
+    <Table label="Fruit trees" viewable columns={['Fruit tree', 'Calendar', 'Status']}>
       {region.fruit_types.map((f) => (
         <tr key={f.key} className="border-t border-outline-variant/40">
           <td className={cx(CELL, 'font-bold')}>{f.name}</td>
