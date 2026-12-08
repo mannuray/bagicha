@@ -85,10 +85,27 @@ describe('operations', () => {
     expect(screen.getByText(/Prices aren't set/)).toBeInTheDocument();
   });
 
-  it('shows reminders per day, with empty days', async () => {
+  it('shows the cost of each feature over 30 days', async () => {
     serve();
     renderApp('/operations');
-    const table = await screen.findByRole('table', { name: 'Reminders per day' });
+    const table = await screen.findByRole('table', { name: 'AI use by feature, 30 days' });
+    const chat = within(table).getByRole('row', { name: /Chat/ });
+    expect(within(chat).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Chat', '2', '0', '2,300', '$1.30']);
+  });
+
+  it('shows feature tokens without cost when prices are not set', async () => {
+    serve({ priced: false });
+    renderApp('/operations');
+    const table = await screen.findByRole('table', { name: 'AI use by feature, 30 days' });
+    const scan = within(table).getByRole('row', { name: /Scan/ });
+    expect(within(scan).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Scan', '2', '0', '2,300']);
+  });
+
+  it('shows reminder runs per day, with empty days', async () => {
+    serve();
+    renderApp('/operations');
+    const table = await screen.findByRole('table', { name: 'Reminder runs per day' });
+    expect(screen.getByText(/whether or not they had anything due/)).toBeInTheDocument();
     const empty = within(table).getByRole('row', { name: /7 Dec 2026/ });
     expect(within(empty).getAllByRole('cell').map((c) => c.textContent)).toEqual(['7 Dec 2026', '0', '0']);
     const today = within(table).getByRole('row', { name: /8 Dec 2026/ });

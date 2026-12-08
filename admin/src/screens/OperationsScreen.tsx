@@ -18,6 +18,21 @@ const dayLabel = (date: string) => formatDate(`${date}T00:00:00+05:30`);
 const tokens = (u: Usage) => numbers.format(u.input_tokens + u.output_tokens + u.thinking_tokens);
 const cost = (usd: number) => (usd > 0 && usd < 0.01 ? '<$0.01' : `$${usd.toFixed(2)}`);
 
+/** One feature's use, added up over every day shown. */
+function featureTotal(days: Array<{ features: Record<(typeof AI_FEATURES)[number], Usage> }>, feature: (typeof AI_FEATURES)[number]): Usage {
+  const sum: Usage = { calls: 0, failed: 0, input_tokens: 0, output_tokens: 0, thinking_tokens: 0, cost_usd: null };
+  for (const day of days) {
+    const u = day.features[feature];
+    sum.calls += u.calls;
+    sum.failed += u.failed;
+    sum.input_tokens += u.input_tokens;
+    sum.output_tokens += u.output_tokens;
+    sum.thinking_tokens += u.thinking_tokens;
+    if (u.cost_usd !== null) sum.cost_usd = (sum.cost_usd ?? 0) + u.cost_usd;
+  }
+  return sum;
+}
+
 function UsageTile({ label, usage }: { label: string; usage: Usage }) {
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1 rounded-2xl bg-primary-fixed/60 px-4 py-3">
@@ -71,6 +86,20 @@ export function OperationsScreen() {
                 ? "Cost is an estimate at today's prices, for every day shown. Failed calls are errors and unusable answers."
                 : "Prices aren't set, so only tokens are shown. Set GEMINI_PRICE_INPUT_PER_M and GEMINI_PRICE_OUTPUT_PER_M (US dollars per million tokens) on Render to see cost."}
             </p>
+            <Table label="AI use by feature, 30 days" columns={['Feature', 'Calls', 'Failed', 'Tokens', ...(d.priced ? ['Cost'] : [])]}>
+              {AI_FEATURES.map((f) => {
+                const u = featureTotal(d.days, f);
+                return (
+                  <tr key={f} className={ROW}>
+                    <td className={CELL}>{FEATURE_LABELS[f]}</td>
+                    <td className={CELL}>{numbers.format(u.calls)}</td>
+                    <td className={CELL}>{u.failed}</td>
+                    <td className={CELL}>{tokens(u)}</td>
+                    {d.priced && <td className={CELL}>{cost(u.cost_usd ?? 0)}</td>}
+                  </tr>
+                );
+              })}
+            </Table>
             <Table
               label="AI use per day"
               columns={['Date', ...AI_FEATURES.map((f) => FEATURE_LABELS[f]), 'Failed', 'Tokens', ...(d.priced ? ['Cost'] : [])]}
@@ -93,9 +122,13 @@ export function OperationsScreen() {
         )}
       </Section>
 
-      <Section title="Reminders sent" query={reminders}>
+      <Section title="Reminder runs" query={reminders}>
         {(d) => (
-          <Table label="Reminders per day" columns={['Date', 'Morning', 'Evening']}>
+          <>
+          <p className="font-body text-sm text-on-surface-variant">
+            Gardeners each morning and evening run handled, whether or not they had anything due. A day at zero means the run didn't happen.
+          </p>
+          <Table label="Reminder runs per day" columns={['Date', 'Morning', 'Evening']}>
             {d.days.map((day) => (
               <tr key={day.date} className={ROW}>
                 <td className={CELL}>{dayLabel(day.date)}</td>
@@ -104,6 +137,7 @@ export function OperationsScreen() {
               </tr>
             ))}
           </Table>
+          </>
         )}
       </Section>
 

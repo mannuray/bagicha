@@ -28,7 +28,7 @@ export function AppRoutes() {
         <Route path="users" element={<UsersScreen />} />
         <Route path="users/:userId" element={<UserDetailScreen />} />
         <Route path="operations" element={<OperationsScreen />} />
-        <Route path="audit"element={<AuditScreen />} />
+        <Route path="audit" element={<AuditScreen />} />
         <Route path="plants" element={<CatalogueScreen />} />
         <Route path="plants/growing" element={<GrowingScreen />} />
         <Route path="plants/reference" element={<ReferenceScreen />} />
