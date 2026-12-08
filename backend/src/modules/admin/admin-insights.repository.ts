@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { RegionCluster } from '@prisma/client';
+import { istDateKey } from '../../common/time';
 import { PrismaService } from '../../prisma/prisma.service';
+import type {
+  AiCallRow,
+  DeletionRow,
+  ReminderSendCount,
+} from './views/admin-operations.view';
 
 /**
  * Read-only counts for the admin console, across users, plants, scans and
@@ -136,5 +142,54 @@ export class AdminInsightsRepository {
       orderBy: { district: 'asc' },
     });
     return rows.flatMap((r) => (r.district ? [r.district] : []));
+  }
+
+  /** Recorded Gemini requests since `since`: numbers and labels only. */
+  async aiCallsSince(since: Date): Promise<AiCallRow[]> {
+    const rows = await this.prisma.aiCall.findMany({
+      where: { created_at: { gte: since } },
+      select: {
+        feature: true,
+        input_tokens: true,
+        output_tokens: true,
+        thinking_tokens: true,
+        outcome: true,
+        created_at: true,
+      },
+    });
+    return rows.map((row) => ({
+      ...row,
+      feature: row.feature as AiCallRow['feature'],
+    }));
+  }
+
+  /** Reminders sent per IST date and slot, from the IST date of `since`. */
+  async reminderSendsSince(since: Date): Promise<ReminderSendCount[]> {
+    const groups = await this.prisma.reminderSend.groupBy({
+      by: ['ist_date', 'slot'],
+      where: { ist_date: { gte: istDateKey(since) } },
+      _count: { _all: true },
+    });
+    return groups.map((g) => ({
+      ist_date: g.ist_date,
+      slot: g.slot,
+      count: g._count._all,
+    }));
+  }
+
+  /** Accounts waiting to be erased, soonest due first. */
+  async deletionQueue(): Promise<DeletionRow[]> {
+    const users = await this.prisma.user.findMany({
+      where: { deletion_due_at: { not: null } },
+      orderBy: { deletion_due_at: 'asc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        deletion_requested_at: true,
+        deletion_due_at: true,
+      },
+    });
+    return users.map((u) => ({ ...u, deletion_due_at: u.deletion_due_at! }));
   }
 }

@@ -1,6 +1,7 @@
 import { FixedClock, SystemClock } from './clock';
 import {
   addDays,
+  istDateKey,
   istDayStart,
   istMonth,
   istYear,
@@ -57,5 +58,9 @@ describe('IST day bounds', () => {
     expect(
       nextIstMidnight(new Date('2026-12-07T10:00:00Z')).toISOString(),
     ).toBe('2026-12-07T18:30:00.000Z');
+  });
+  it('gives the India calendar date as YYYY-MM-DD', () => {
+    expect(istDateKey(new Date('2026-12-07T18:15:00Z'))).toBe('2026-12-07');
+    expect(istDateKey(new Date('2026-12-07T18:45:00Z'))).toBe('2026-12-08');
   });
 });

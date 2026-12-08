@@ -16,6 +16,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { RateLimit } from '../../common/rate-limit';
 import { AdminAuthService } from './admin-auth.service';
 import { AdminUsersService } from './admin-users.service';
+import { AdminOperationsService } from './admin-operations.service';
 import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminAuditService } from './admin-audit.service';
 import { AuditQueryDto } from './dto/audit-query.dto';
@@ -101,6 +102,30 @@ export class AdminAuditController {
   @Get()
   list(@Query() query: AuditQueryDto) {
     return this.audit.page(query.action, query);
+  }
+}
+
+@Controller('admin/operations')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminOperationsController {
+  constructor(private readonly operations: AdminOperationsService) {}
+
+  /** Gemini requests per IST day and feature, last 30 days, with estimated cost. */
+  @Get('ai')
+  ai() {
+    return this.operations.ai();
+  }
+
+  /** Reminders sent per IST day, last 30 days. */
+  @Get('reminders')
+  reminders() {
+    return this.operations.reminders();
+  }
+
+  /** Accounts waiting to be erased, soonest due first. */
+  @Get('deletions')
+  deletions() {
+    return this.operations.deletions();
   }
 }
 

@@ -29,6 +29,11 @@ export function istDayStart(date: Date): Date {
   return new Date(shifted - (shifted % DAY_MS) - IST_OFFSET_MS);
 }
 
+/** The India calendar date of `date`, as YYYY-MM-DD. */
+export function istDateKey(date: Date): string {
+  return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 /** The next India midnight after `date`. */
 export function nextIstMidnight(date: Date): Date {
   return new Date(istDayStart(date).getTime() + DAY_MS);
