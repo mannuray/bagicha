@@ -18,9 +18,13 @@ export function MonthStrip({ label, windows, word }: { label: string; windows: R
             <span
               key={name}
               aria-label={`${name}: ${on ? word : '—'}`}
-              className={cx('rounded py-1 text-center font-label text-[10px]', on ? 'bg-primary text-on-primary' : 'bg-surface-container text-on-surface-variant')}
+              className={cx(
+                'rounded-md py-2 text-center font-label text-[10px] md:text-xs',
+                on ? 'bg-primary font-bold text-on-primary' : 'bg-surface-container text-on-surface-variant',
+              )}
             >
-              {name[0]}
+              <span className="md:hidden">{name[0]}</span>
+              <span className="hidden md:inline">{name}</span>
             </span>
           );
         })}

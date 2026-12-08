@@ -15,8 +15,8 @@ export function Layout() {
   const { admin, session } = useAdminSession();
   const navigate = useNavigate();
   return (
-    <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="flex flex-col gap-4 bg-primary p-4 text-on-primary md:w-60 md:p-6">
+    <div className="flex min-h-dvh flex-col md:flex-row md:items-start">
+      <aside className="flex flex-col gap-4 bg-primary p-4 text-on-primary md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:overflow-y-auto md:p-6">
         <div className="flex items-center gap-3">
           <img src={icon} width={36} height={36} alt="" />
           <span className="font-headline text-lg font-bold">Budtale admin</span>

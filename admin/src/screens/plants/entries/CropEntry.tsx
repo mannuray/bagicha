@@ -1,71 +1,101 @@
 import type { CropEntry as Crop } from '../../../lib/catalogue-schemas';
 import { span } from '../../../lib/words';
 import { MonthStrip } from '../../../ui';
-import { Block, GROUPS, Line, Notes } from './parts';
+import { Block, Chips, Columns, Fact, Facts, GROUPS, Hi, Notes, Stat, Stats } from './parts';
+
+function KeyNumbers({ crop }: { crop: Crop }) {
+  const first = crop.kind === 'FLOWER' ? 'First flowers' : 'First harvest';
+  return (
+    <Stats>
+      <Stat label="To sprout" value={`${span(crop.germination_days)} days`} />
+      {crop.transplant_after_days && <Stat label="Transplant" value={`${span(crop.transplant_after_days)} days`} />}
+      <Stat label={first} value={`${span(crop.days_to_first_harvest)} days`} />
+      {GROUPS.flatMap((g) => {
+        const days = crop.harvest_by_group?.[g.key];
+        return days ? [<Stat key={g.key} label={`${first}, ${g.label}`} value={`${span(days)} days`} />] : [];
+      })}
+      <Stat label={crop.kind === 'FLOWER' ? 'Flowers for' : 'Harvest for'} value={`${crop.harvest_span_days} days`} />
+      {crop.thin_after_days !== null && <Stat label="Thin at" value={`${crop.thin_after_days} days`} />}
+      {crop.succession_every_days !== null && <Stat label="Sow again every" value={`${crop.succession_every_days} days`} />}
+    </Stats>
+  );
+}
+
+/** Care steps in order, as a timeline of day badges. */
+function CareSteps({ crop }: { crop: Crop }) {
+  const named = (title: string) => title.replaceAll('{name}', crop.name.toLowerCase());
+  if (crop.care.length === 0) return <p className="font-body text-sm text-on-surface-variant">None</p>;
+  return (
+    <ol aria-label="Care steps" className="flex flex-col border-l-2 border-primary-fixed pl-5">
+      {crop.care.map((step) => (
+        <li key={step.key} className="relative flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-2">
+          <span aria-hidden className="absolute -left-[27px] top-3.5 size-3 rounded-full bg-primary" />
+          <span className="rounded-full bg-primary px-2.5 py-0.5 font-label text-xs font-bold text-on-primary">Day {step.days}</span>
+          <span className="font-label text-xs text-on-surface-variant">{step.after === 'SOWING' ? 'after sowing' : 'after transplanting'}</span>
+          <span className="w-full font-body text-sm text-on-surface">{named(step.title)}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function CropEntry({ crop }: { crop: Crop }) {
-  const flower = crop.kind === 'FLOWER';
-  const named = (title: string) => title.replaceAll('{name}', crop.name.toLowerCase());
   return (
-    <>
-      <Block title="About">
-        {crop.hi?.name && <Line>{crop.hi.name}</Line>}
-        <Line>
-          <i>{crop.scientific_name}</i>
-        </Line>
-        <Line>Family: {crop.family}</Line>
-        <Line>{crop.description}</Line>
-        {crop.hi?.description && <Line>{crop.hi.description}</Line>}
-        <Line>Sun: {crop.sun === 'FULL' ? 'Full sun, 6+ hours' : 'Part sun, 3–5 hours'}</Line>
-        <Line>Also called: {crop.aliases.join(', ') || '—'}</Line>
-        {crop.tags.length > 0 && <Line>Tags: {crop.tags.join(', ')}</Line>}
-      </Block>
-      <Block title="When to sow">
-        {GROUPS.map((g) => (
-          <MonthStrip key={g.key} label={g.label} windows={crop.windows[g.key]} word="sow" />
-        ))}
-      </Block>
-      <Block title="Timings">
-        <Line>Sprouts in {span(crop.germination_days)} days</Line>
-        {crop.transplant_after_days && <Line>Transplant {span(crop.transplant_after_days)} days after sowing</Line>}
-        <Line>
-          {flower ? 'First flowers' : 'First harvest'} {span(crop.days_to_first_harvest)} days after sowing
-        </Line>
-        {GROUPS.flatMap((g) => {
-          const days = crop.harvest_by_group?.[g.key];
-          return days
-            ? [
-                <Line key={g.key}>
-                  {g.label}: {flower ? 'first flowers' : 'first harvest'} {span(days)} days after sowing
-                </Line>,
-              ]
-            : [];
-        })}
-        <Line>{flower ? 'Flowers' : 'Harvest'} for about {crop.harvest_span_days} days</Line>
-        {crop.thin_after_days !== null && <Line>Thin {crop.thin_after_days} days after sowing</Line>}
-        {crop.succession_every_days !== null && <Line>Sow again every {crop.succession_every_days} days</Line>}
-      </Block>
-      <Block title="How it is grown">
-        <Line>{crop.method ? crop.method.label : 'Method missing from the catalogue'}</Line>
-        {crop.method && <Line>Short name: {crop.method.short}</Line>}
-        {crop.method?.material && <Line>Starts from: {crop.method.material}</Line>}
-        <Line>For a family of 4: {crop.guide.plants_for_family_of_4}</Line>
-        {crop.hi?.plants_for_family_of_4 && <Line>{crop.hi.plants_for_family_of_4}</Line>}
-        <Line>Container: {crop.guide.container}</Line>
-        {crop.hi?.container && <Line>{crop.hi.container}</Line>}
-        <Line>Spacing: {span(crop.guide.spacing_cm)} cm</Line>
-      </Block>
-      <Block title="Care steps">
-        {crop.care.length === 0 && <Line>None</Line>}
-        <ol className="flex flex-col gap-1">
-          {crop.care.map((step) => (
-            <li key={step.key} className="font-body text-sm text-on-surface">
-              Day {step.days} after {step.after === 'SOWING' ? 'sowing' : 'transplanting'}: {named(step.title)}
-            </li>
-          ))}
-        </ol>
-      </Block>
-      <Notes notes={crop.notes} />
-    </>
+    <Columns
+      main={
+        <>
+          <Block title="Key numbers">
+            <KeyNumbers crop={crop} />
+          </Block>
+          <Block title="When to sow">
+            {GROUPS.map((g) => (
+              <MonthStrip key={g.key} label={g.label} windows={crop.windows[g.key]} word="sow" />
+            ))}
+          </Block>
+          <Block title="Care steps">
+            <CareSteps crop={crop} />
+          </Block>
+        </>
+      }
+      side={
+        <>
+          <Block title="About">
+            <div className="flex flex-col gap-1">
+              <p className="font-body text-sm text-on-surface">{crop.description}</p>
+              {crop.hi?.description && <Hi className="text-sm">{crop.hi.description}</Hi>}
+            </div>
+            <Facts>
+              <Fact label="Family">{crop.family}</Fact>
+              <Fact label="Sun">{crop.sun === 'FULL' ? 'Full sun, 6+ hours' : 'Part sun, 3–5 hours'}</Fact>
+              <Fact label="Also called">
+                <Chips words={crop.aliases} />
+              </Fact>
+              {crop.tags.length > 0 && (
+                <Fact label="Tags">
+                  <Chips words={crop.tags} />
+                </Fact>
+              )}
+            </Facts>
+          </Block>
+          <Block title="How it is grown">
+            <Facts>
+              <Fact label="Method">{crop.method ? crop.method.label : 'Missing from the catalogue'}</Fact>
+              {crop.method && <Fact label="Short name">{crop.method.short}</Fact>}
+              {crop.method?.material && <Fact label="Starts from">{crop.method.material}</Fact>}
+              <Fact label="Family of 4">
+                <span>{crop.guide.plants_for_family_of_4}</span>
+                {crop.hi?.plants_for_family_of_4 && <Hi>{crop.hi.plants_for_family_of_4}</Hi>}
+              </Fact>
+              <Fact label="Container">
+                <span>{crop.guide.container}</span>
+                {crop.hi?.container && <Hi>{crop.hi.container}</Hi>}
+              </Fact>
+              <Fact label="Spacing">{`${span(crop.guide.spacing_cm)} cm`}</Fact>
+            </Facts>
+          </Block>
+          <Notes notes={crop.notes} />
+        </>
+      }
+    />
   );
 }

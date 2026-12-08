@@ -71,6 +71,12 @@ const MANGO = {
   },
 };
 
+/** A key number tile, found by its label. */
+const stat = (label: string) => screen.getByRole('group', { name: label });
+/** The value beside a fact's label. */
+const fact = (label: string, scope: HTMLElement = document.body) =>
+  within(scope).getByText(label, { selector: 'dt' }).nextElementSibling?.textContent;
+
 const entryAt = (kind: string, key: string, body: unknown) =>
   server.use(http.get(`${API}/admin/catalogue/${kind}/${key}`, () => body as never));
 
@@ -79,14 +85,22 @@ describe('catalogue entry', () => {
     entryAt('crops', 'tomato', ok(TOMATO));
     renderApp('/plants/crops/tomato');
     expect(await screen.findByRole('heading', { name: 'Tomato' })).toBeInTheDocument();
-    expect(screen.getByText('टमाटर')).toBeInTheDocument();
+    expect(screen.getByText('Vegetable')).toBeInTheDocument();
+    expect(screen.getByText('टमाटर')).toHaveAttribute('lang', 'hi');
     expect(screen.getByText('Solanum lycopersicum')).toBeInTheDocument();
     for (const group of ['Plains', 'Peninsular', 'Hills']) expect(screen.getByText(group)).toBeInTheDocument();
     expect(screen.getAllByLabelText('Jun: sow').length).toBeGreaterThan(0);
-    expect(screen.getByText('Sprouts in 5–10 days')).toBeInTheDocument();
-    expect(screen.getByText('First harvest 60–80 days after sowing')).toBeInTheDocument();
-    expect(screen.getByText('Nursery, then transplant')).toBeInTheDocument();
-    expect(screen.getByText('Day 20 after transplanting: Stake the tomato plants')).toBeInTheDocument();
+    expect(within(stat('To sprout')).getByText('5–10 days')).toBeInTheDocument();
+    expect(within(stat('Transplant')).getByText('25–30 days')).toBeInTheDocument();
+    expect(within(stat('First harvest')).getByText('60–80 days')).toBeInTheDocument();
+    expect(within(stat('Harvest for')).getByText('60 days')).toBeInTheDocument();
+    expect(fact('Family')).toBe('Solanaceae');
+    expect(fact('Method')).toBe('Nursery, then transplant');
+    expect(fact('Spacing')).toBe('45–60 cm');
+    const care = screen.getByRole('list', { name: 'Care steps' });
+    expect(within(care).getByText('Day 20')).toBeInTheDocument();
+    expect(within(care).getByText('after transplanting')).toBeInTheDocument();
+    expect(within(care).getByText('Stake the tomato plants')).toBeInTheDocument();
     expect(screen.getByText('Windows from ICAR-IIVR.')).toBeInTheDocument();
   });
 
@@ -100,8 +114,9 @@ describe('catalogue entry', () => {
     entryAt('fruit-types', 'mango', ok(MANGO));
     renderApp('/plants/fruit-types/mango');
     expect(await screen.findByRole('heading', { name: 'mango' })).toBeInTheDocument();
-    expect(screen.getByText('First fruit in 36–60 months')).toBeInTheDocument();
-    expect(screen.getByText('Fruiting year starts in November')).toBeInTheDocument();
+    expect(screen.getByText('Fruit tree')).toBeInTheDocument();
+    expect(within(stat('First fruit')).getByText('36–60 months')).toBeInTheDocument();
+    expect(within(stat('Fruiting year starts')).getByText('November')).toBeInTheDocument();
     const varieties = screen.getByRole('table', { name: 'Varieties' });
     expect(within(varieties).getByText('Mango (Malda)')).toBeInTheDocument();
     expect(within(varieties).getByText('आम (मालदा)')).toBeInTheDocument();
@@ -110,7 +125,7 @@ describe('catalogue entry', () => {
     expect(within(north).getByText('Feed after harvest')).toBeInTheDocument();
     expect(within(north).getByText('Timed from planting')).toBeInTheDocument();
     expect(within(north).getByText('Days 0–30 after planting: Water the sapling')).toBeInTheDocument();
-    expect(screen.getByText('East India: same as North India')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'East India' })).getByText('Same as North India')).toBeInTheDocument();
     expect(screen.getByText('Waiting for reviewed care: West India')).toBeInTheDocument();
   });
 
@@ -133,8 +148,11 @@ describe('catalogue entry', () => {
     renderApp('/plants/perennial-flowers/rose');
     expect(await screen.findByRole('heading', { name: 'Rose' })).toBeInTheDocument();
     expect(screen.getAllByLabelText('Dec: bloom').length).toBeGreaterThan(0);
-    expect(screen.getByText('Oct: Prune the rose')).toBeInTheDocument();
-    expect(screen.getByText('First flowers in 3–6 months')).toBeInTheDocument();
+    const plains = screen.getByRole('region', { name: 'Plains care' });
+    expect(within(plains).getByText('Oct')).toBeInTheDocument();
+    expect(within(plains).getByText('Prune the rose')).toBeInTheDocument();
+    expect(within(stat('First flowers')).getByText('3–6 months')).toBeInTheDocument();
+    expect(screen.getByText('गुलाब')).toHaveAttribute('lang', 'hi');
   });
 
   it('lays out a region’s season tips', async () => {
@@ -142,15 +160,15 @@ describe('catalogue entry', () => {
     entryAt('season-guide', 'NORTH_INDIA', ok({ key: 'NORTH_INDIA', kind: 'season-guide', status: 'APPROVED', readable: true, entry: { region: 'NORTH_INDIA', months, notes: null } }));
     renderApp('/plants/season-guide/NORTH_INDIA');
     expect(await screen.findByRole('heading', { name: 'North India' })).toBeInTheDocument();
-    expect(screen.getByText('Tip 12')).toBeInTheDocument();
-    expect(screen.getByText('Point 1')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Dec' })).getByText('Tip 12')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Jan' })).getByText('Point 1')).toBeInTheDocument();
   });
 
   it('shows advice in English and Hindi', async () => {
     entryAt('advice', 'a.b', ok({ key: 'a.b', kind: 'advice', status: 'APPROVED', readable: true, entry: { key: 'a.b', en: 'Water deeply.', hi: 'गहरा पानी दें।', notes: null } }));
     renderApp('/plants/advice/a.b');
     expect(await screen.findByText('Water deeply.')).toBeInTheDocument();
-    expect(screen.getByText('गहरा पानी दें।')).toBeInTheDocument();
+    expect(screen.getByText('गहरा पानी दें।')).toHaveAttribute('lang', 'hi');
   });
 
   it('explains an entry it cannot read', async () => {
@@ -178,12 +196,12 @@ describe('catalogue entry', () => {
       },
     }));
     renderApp('/plants/crops/tomato');
-    expect(await screen.findByText('गर्मी की सब्ज़ी')).toBeInTheDocument();
-    expect(screen.getByText('12 इंच का गमला')).toBeInTheDocument();
-    expect(screen.getByText('4 पौधे')).toBeInTheDocument();
-    expect(screen.getByText('Peninsular: first harvest 50–70 days after sowing')).toBeInTheDocument();
-    expect(screen.getByText('Short name: nursery')).toBeInTheDocument();
-    expect(screen.getByText('Starts from: seedlings')).toBeInTheDocument();
+    expect(await screen.findByText('गर्मी की सब्ज़ी')).toHaveAttribute('lang', 'hi');
+    expect(screen.getByText('12 इंच का गमला')).toHaveAttribute('lang', 'hi');
+    expect(screen.getByText('4 पौधे')).toHaveAttribute('lang', 'hi');
+    expect(within(stat('First harvest, Peninsular')).getByText('50–70 days')).toBeInTheDocument();
+    expect(fact('Short name')).toBe('nursery');
+    expect(fact('Starts from')).toBe('seedlings');
   });
 
   it('shows Hindi season points', async () => {
