@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useApi } from '../../lib/api-client';
 import { catalogueRowSchema, catalogueSummarySchema, type CatalogueRow } from '../../lib/catalogue-schemas';
 import { messageFor } from '../../lib/messages';
@@ -34,11 +34,14 @@ function Summary() {
   );
 }
 
+/** The whole row opens the entry; the name stays a real link for the keyboard. */
 function Row({ kind, row }: { kind: CatalogueKind; row: CatalogueRow }) {
+  const navigate = useNavigate();
+  const to = `/plants/${kind}/${encodeURIComponent(row.key)}`;
   return (
-    <tr className="border-t border-outline-variant/40">
+    <tr onClick={() => navigate(to)} className="cursor-pointer border-t border-outline-variant/40 hover:bg-surface-container-low">
       <td className="px-3 py-3">
-        <Link to={`/plants/${kind}/${encodeURIComponent(row.key)}`} className="font-bold text-primary underline-offset-2 hover:underline">
+        <Link to={to} className="font-bold text-primary underline-offset-2 hover:underline">
           {row.name}
         </Link>
       </td>
