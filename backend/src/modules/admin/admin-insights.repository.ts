@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import type { GardenerPlace } from './views/admin-reference.view';
 
 /**
  * Read-only counts for the admin console, across users, plants, scans and
@@ -84,6 +85,13 @@ export class AdminInsightsRepository {
       }),
     ]);
     return { growing, ended };
+  }
+
+  /** Every gardener's chosen region and district: where `regionFor` places them. */
+  gardenerPlaces(): Promise<GardenerPlace[]> {
+    return this.prisma.user.findMany({
+      select: { region_cluster: true, district: true },
+    });
   }
 
   /** Plants not ended, optionally only those of gardeners in `district` (any letter case). */

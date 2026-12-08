@@ -22,6 +22,7 @@ import { AuditQueryDto } from './dto/audit-query.dto';
 import { AdminCatalogueService } from './admin-catalogue.service';
 import { CatalogueQueryDto } from './dto/catalogue-query.dto';
 import { AdminPlantsService } from './admin-plants.service';
+import { AdminReferenceService } from './admin-reference.service';
 import { PlantsOverviewQueryDto } from './dto/plants-overview.dto';
 import { ADMIN_JWT, type AuthedAdminRequest } from './admin-token';
 import { AdminLoginDto } from './dto/admin-login.dto';
@@ -136,5 +137,23 @@ export class AdminPlantsController {
   @Get('overview')
   overview(@Query() query: PlantsOverviewQueryDto) {
     return this.plants.overview(query.district);
+  }
+}
+
+@Controller('admin/reference')
+@UseGuards(AuthGuard(ADMIN_JWT))
+export class AdminReferenceController {
+  constructor(private readonly reference: AdminReferenceService) {}
+
+  /** The regions, each with its climate group, size and gardeners. */
+  @Get('regions')
+  regions() {
+    return this.reference.regions();
+  }
+
+  /** One region: its states and districts, fruit trees cared for there, season tips. */
+  @Get('regions/:region')
+  region(@Param('region') region: string) {
+    return this.reference.region(region);
   }
 }

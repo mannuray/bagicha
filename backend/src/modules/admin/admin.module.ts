@@ -12,12 +12,14 @@ import {
   AdminCatalogueController,
   AdminDashboardController,
   AdminPlantsController,
+  AdminReferenceController,
   AdminUsersController,
 } from './admin.controller';
 import { AdminAuditRepository } from './admin-audit.repository';
 import { AdminAuditService } from './admin-audit.service';
 import { AdminCatalogueService } from './admin-catalogue.service';
 import { AdminPlantsService } from './admin-plants.service';
+import { AdminReferenceService } from './admin-reference.service';
 import { AdminDashboardService } from './admin-dashboard.service';
 import { AdminJwtStrategy } from './admin-jwt.strategy';
 import { AdminRepository } from './admin.repository';
@@ -34,6 +36,7 @@ import { ADMIN_TOKEN_TTL } from './admin-token';
     AdminAuditController,
     AdminCatalogueController,
     AdminPlantsController,
+    AdminReferenceController,
   ],
   providers: [
     AdminRepository,
@@ -43,6 +46,7 @@ import { ADMIN_TOKEN_TTL } from './admin-token';
     AdminAuditService,
     AdminCatalogueService,
     AdminPlantsService,
+    AdminReferenceService,
     AdminAuthService,
     AdminUsersService,
     AdminJwtStrategy,
