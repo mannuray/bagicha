@@ -6,6 +6,10 @@ export const queryKeys = {
   user: (id: string) => ['admin', 'user', id] as const,
   audit: (action: string, page: number) => ['admin', 'audit', action, page] as const,
   catalogue: ['admin', 'catalogue'] as const,
+  referenceRegions: ['admin', 'reference', 'regions'] as const,
+  referenceRegion: (key: string) => ['admin', 'reference', 'regions', key] as const,
+  referenceMethods: ['admin', 'reference', 'methods'] as const,
+  referenceCareSteps: ['admin', 'reference', 'care-steps'] as const,
   catalogueList: (kind: string, q: string, status: string, page: number) =>
     ['admin', 'catalogue', kind, q, status, page] as const,
   catalogueEntry: (kind: string, key: string) => ['admin', 'catalogue', kind, 'entry', key] as const,
