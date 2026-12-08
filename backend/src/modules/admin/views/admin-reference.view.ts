@@ -3,6 +3,8 @@ import type {
   CatalogueInventory,
   CatalogueStatus,
   ClimateGroup,
+  CropSeed,
+  Journey,
   TreeCareSeed,
 } from '../../catalogue';
 import { climateGroupFor } from '../../plant-ledger';
@@ -122,4 +124,79 @@ export function toRegion(
     }),
     season_guide: guide ? { key: guide.key, status: guide.status } : null,
   };
+}
+
+/** A vegetable or seasonal flower that uses a method or care step. */
+export interface AdminUsedBy {
+  key: string;
+  name: string;
+  kind: 'crops' | 'flowers';
+  status: CatalogueStatus;
+}
+
+export interface AdminMethodRow {
+  key: string;
+  status: CatalogueStatus;
+  readable: boolean;
+  label: string | null;
+  journey: Journey | null;
+  short: string | null;
+  material: string | null;
+  used_by: AdminUsedBy[];
+}
+
+export interface AdminCareStepRow {
+  key: string;
+  status: CatalogueStatus;
+  readable: boolean;
+  title: string | null;
+  label_title: string | null;
+  used_by: AdminUsedBy[];
+}
+
+/** Readable crop rows that `uses` picks, as links. */
+function usedBy(
+  inv: CatalogueInventory,
+  uses: (crop: CropSeed) => boolean,
+): AdminUsedBy[] {
+  return inv.crops.flatMap((c) =>
+    c.value && uses(c.value)
+      ? [
+          {
+            key: c.key,
+            name: c.value.name,
+            kind: c.value.kind === 'FLOWER' ? 'flowers' : 'crops',
+            status: c.status,
+          },
+        ]
+      : [],
+  );
+}
+
+/** Every growing method, in catalogue order, with the crops using it. */
+export function toMethodRows(inv: CatalogueInventory): AdminMethodRow[] {
+  return inv.methods.map((m) => ({
+    key: m.key,
+    status: m.status,
+    readable: m.value !== null,
+    label: m.value?.label ?? null,
+    journey: m.value?.journey ?? null,
+    short: m.value?.short ?? null,
+    material: m.value?.material ?? null,
+    used_by: m.value ? usedBy(inv, (c) => c.method === m.key) : [],
+  }));
+}
+
+/** Every care step, in catalogue order, with the crops using it. */
+export function toCareStepRows(inv: CatalogueInventory): AdminCareStepRow[] {
+  return inv.careSteps.map((s) => ({
+    key: s.key,
+    status: s.status,
+    readable: s.value !== null,
+    title: s.value?.title ?? null,
+    label_title: s.value?.label_title ?? null,
+    used_by: s.value
+      ? usedBy(inv, (c) => c.care.some((step) => step.key === s.key))
+      : [],
+  }));
 }

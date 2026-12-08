@@ -8,6 +8,7 @@ import { createTestApp } from './app';
 import { clearRateLimitKeys, resetDb, seedUser, tokenFor } from './fixtures';
 
 const PASSWORD = 'a long test password';
+const BAD_METHOD = 'ZZ_ADMIN_TEST_METHOD';
 const REGION_ORDER = [
   'NORTH_INDIA',
   'EAST_INDIA',
@@ -50,6 +51,10 @@ describe('admin reference', () => {
         .post('/api/v1/admin/auth/login')
         .send({ email: 'owner@budtale.test', password: PASSWORD })
     ).body.data.access_token as string;
+  });
+
+  afterEach(async () => {
+    await prisma.catalogueMethod.deleteMany({ where: { key: BAD_METHOD } });
   });
 
   afterAll(async () => {
@@ -153,6 +158,64 @@ describe('admin reference', () => {
         .get('/api/v1/admin/reference/regions')
         .set('Authorization', `Bearer ${tokenFor(app, gardener)}`);
       expect(res.status).toBe(401);
+    });
+  });
+
+  describe('growing methods and care steps', () => {
+    const tomato = {
+      key: 'tomato',
+      name: 'Tomato',
+      kind: 'crops',
+      status: 'APPROVED',
+    };
+
+    it('lists growing methods with the crops that use them', async () => {
+      const res = await get('/methods');
+      expect(res.status).toBe(200);
+      const nursery = res.body.data.find(
+        (m: { key: string }) => m.key === 'NURSERY_TRANSPLANT',
+      );
+      expect(nursery).toMatchObject({
+        status: 'APPROVED',
+        readable: true,
+        journey: 'NURSERY',
+        label: expect.any(String),
+        short: expect.any(String),
+      });
+      expect(nursery.used_by).toContainEqual(tomato);
+      expect(
+        nursery.used_by.every((c: { kind: string }) =>
+          ['crops', 'flowers'].includes(c.kind),
+        ),
+      ).toBe(true);
+    });
+
+    it('lists care steps with the crops that use them', async () => {
+      const res = await get('/care-steps');
+      expect(res.status).toBe(200);
+      const stake = res.body.data.find(
+        (c: { key: string }) => c.key === 'stake',
+      );
+      expect(stake).toMatchObject({ status: 'APPROVED', readable: true });
+      expect(stake.title).toContain('{name}');
+      expect(stake.label_title).toEqual(expect.any(String));
+      expect(stake.used_by).toContainEqual(tomato);
+    });
+
+    it('lists a method row it cannot read', async () => {
+      await prisma.catalogueMethod.create({
+        data: {
+          key: BAD_METHOD,
+          journey: 'DIRECT',
+          status: 'DRAFT',
+          data: { nope: 1 },
+        },
+      });
+      const res = await get('/methods');
+      expect(res.status).toBe(200);
+      expect(
+        res.body.data.find((m: { key: string }) => m.key === BAD_METHOD),
+      ).toMatchObject({ readable: false, label: null, used_by: [] });
     });
   });
 });

@@ -156,4 +156,16 @@ export class AdminReferenceController {
   region(@Param('region') region: string) {
     return this.reference.region(region);
   }
+
+  /** The growing methods, each with the vegetables and flowers using it. */
+  @Get('methods')
+  methods() {
+    return this.reference.methods();
+  }
+
+  /** The care steps, each with the crops using it. */
+  @Get('care-steps')
+  careSteps() {
+    return this.reference.careSteps();
+  }
 }

@@ -4,8 +4,12 @@ import { CatalogueReader } from '../catalogue';
 import { AdminInsightsRepository } from './admin-insights.repository';
 import {
   isRegion,
+  toCareStepRows,
+  toMethodRows,
   toRegion,
   toRegionRows,
+  type AdminCareStepRow,
+  type AdminMethodRow,
   type AdminRegion,
   type AdminRegionRow,
 } from './views/admin-reference.view';
@@ -36,5 +40,13 @@ export class AdminReferenceService {
       this.reader.inventory(),
     ]);
     return toRegion(key, places, inv);
+  }
+
+  async methods(): Promise<AdminMethodRow[]> {
+    return toMethodRows(await this.reader.inventory());
+  }
+
+  async careSteps(): Promise<AdminCareStepRow[]> {
+    return toCareStepRows(await this.reader.inventory());
   }
 }
