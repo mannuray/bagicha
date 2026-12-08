@@ -9,6 +9,10 @@ export interface Env {
   GOOGLE_CLIENT_ID?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** US dollars per million input tokens, for the admin console's cost estimate. */
+  GEMINI_PRICE_INPUT_PER_M?: string;
+  /** US dollars per million output (and thinking) tokens. */
+  GEMINI_PRICE_OUTPUT_PER_M?: string;
   RAZORPAY_KEY_ID?: string;
   RAZORPAY_WEBHOOK_SECRET?: string;
   OTEL_EXPORTER_OTLP_ENDPOINT?: string;
@@ -51,6 +55,18 @@ export function validateEnv(raw: Record<string, unknown>): Env {
   }
   if (provider === 'fake' && raw.NODE_ENV === 'production') {
     throw new InvariantError('AI_PROVIDER=fake is not allowed in production');
+  }
+  for (const key of ['GEMINI_PRICE_INPUT_PER_M', 'GEMINI_PRICE_OUTPUT_PER_M']) {
+    const value = raw[key];
+    if (value === undefined || (typeof value === 'string' && !value.trim())) {
+      continue;
+    }
+    const price = Number(value);
+    if (typeof value !== 'string' || !Number.isFinite(price) || price < 0) {
+      throw new InvariantError(`${key} must be a price of zero or more`, {
+        [key]: value,
+      });
+    }
   }
   validateWeatherEnv(raw as Record<string, string | undefined>);
   return raw as Env;

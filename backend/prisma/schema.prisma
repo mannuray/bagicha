@@ -1037,3 +1037,28 @@ model Admin {
 
   @@map("admins")
 }
+
+enum AiCallOutcome {
+  ok
+  error
+  invalid_response
+}
+
+/// One request to the AI model: numbers and labels only, never the prompt, reply or who asked.
+/// Kept 180 days (docs/superpowers/specs/2026-12-08-admin-console-operations-design.md).
+model AiCall {
+  id              String        @id @default(uuid())
+  /// identify, diagnose, ask_ai or plant_chat.
+  feature         String
+  model           String
+  input_tokens    Int
+  output_tokens   Int
+  /// Billed as output.
+  thinking_tokens Int
+  outcome         AiCallOutcome
+  duration_ms     Int
+  created_at      DateTime      @default(now())
+
+  @@index([created_at])
+  @@map("ai_calls")
+}

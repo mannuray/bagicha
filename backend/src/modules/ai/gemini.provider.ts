@@ -5,6 +5,7 @@ import {
   type Content,
   type FunctionDeclaration,
   type Part,
+  type UsageMetadata as SdkUsageMetadata,
 } from '@google/generative-ai';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { AppError, UpstreamError } from '../../common/errors';
@@ -18,6 +19,7 @@ import {
   AiProvider,
   AiToolCall,
 } from './ai-provider';
+import { AiCallLog, type AiCallEntry } from './ai-call-log';
 import { extractJsonObject } from './json-response';
 
 export type GeminiClientFactory = (
@@ -38,6 +40,9 @@ const TOOL_RESULT = { shown_to_gardener_as_card: true };
 
 export const GEMINI_CLIENT_FACTORY = Symbol('GEMINI_CLIENT_FACTORY');
 
+/** Gemini 2.5 also reports thinking tokens, which this SDK version doesn't type. */
+type UsageMetadata = SdkUsageMetadata & { thoughtsTokenCount?: number };
+
 @Injectable()
 export class GeminiProvider extends AiProvider {
   constructor(
@@ -46,8 +51,33 @@ export class GeminiProvider extends AiProvider {
     @Inject(GEMINI_CLIENT_FACTORY)
     private readonly createClient: GeminiClientFactory,
     @InjectPinoLogger(GeminiProvider.name) private readonly logger: PinoLogger,
+    private readonly log: AiCallLog,
   ) {
     super();
+  }
+
+  /** Records one request, best-effort: a failed write is logged, never thrown. */
+  private track(
+    call: { feature: AiFeature; model: string; startedAt: number },
+    outcome: AiCallEntry['outcome'],
+    usage?: UsageMetadata,
+  ): void {
+    void this.log
+      .record({
+        feature: call.feature,
+        model: call.model,
+        input_tokens: usage?.promptTokenCount ?? 0,
+        output_tokens: usage?.candidatesTokenCount ?? 0,
+        thinking_tokens: usage?.thoughtsTokenCount ?? 0,
+        outcome,
+        duration_ms: Date.now() - call.startedAt,
+      })
+      .catch((err: unknown) =>
+        this.logger.warn(
+          { err, feature: call.feature },
+          'AI call not recorded',
+        ),
+      );
   }
 
   private settings(feature: AiFeature): { apiKey: string; model: string } {
@@ -73,6 +103,10 @@ export class GeminiProvider extends AiProvider {
       'ai.chat',
       { feature: request.feature, model },
       async () => {
+        // The request in flight: recorded once, as ok when its reply reads, else as error.
+        let call = { feature: request.feature, model, startedAt: Date.now() };
+        let usage: UsageMetadata | undefined;
+        let pending = true;
         try {
           const generative = this.createClient(apiKey).getGenerativeModel(
             {
@@ -90,6 +124,7 @@ export class GeminiProvider extends AiProvider {
           const contents = request.turns.map(toContent);
           const first = (await generative.generateContent({ contents }))
             .response;
+          usage = first.usageMetadata;
           const toolCalls: AiToolCall[] = (first.functionCalls() ?? []).map(
             (c) => ({
               name: c.name,
@@ -97,6 +132,8 @@ export class GeminiProvider extends AiProvider {
             }),
           );
           let text = first.text();
+          this.track(call, 'ok', usage);
+          pending = false;
           if (!text.trim() && toolCalls.length > 0) {
             const followUp: Content[] = [
               ...contents,
@@ -113,16 +150,24 @@ export class GeminiProvider extends AiProvider {
                 })),
               },
             ];
-            text = (
+            call = { ...call, startedAt: Date.now() };
+            usage = undefined;
+            pending = true;
+            const second = (
               await generative.generateContent(
                 { contents: followUp },
                 { timeout: CHAT_FOLLOW_UP_TIMEOUT_MS },
               )
-            ).response.text();
+            ).response;
+            usage = second.usageMetadata;
+            text = second.text();
+            this.track(call, 'ok', usage);
+            pending = false;
           }
           this.metrics.aiCall(request.feature, 'ok');
           return { text: text.trim(), toolCalls };
         } catch (err: unknown) {
+          if (pending) this.track(call, 'error', usage);
           this.metrics.aiCall(request.feature, 'error');
           this.logger.error(
             { err, feature: request.feature },
@@ -144,7 +189,9 @@ export class GeminiProvider extends AiProvider {
       'ai.generate',
       { feature: request.feature, model },
       async () => {
+        const call = { feature: request.feature, model, startedAt: Date.now() };
         let text: string;
+        let usage: UsageMetadata | undefined;
         try {
           const parts: Array<
             string | { inlineData: { data: string; mimeType: string } }
@@ -153,8 +200,11 @@ export class GeminiProvider extends AiProvider {
           const result = await this.createClient(apiKey)
             .getGenerativeModel({ model }, { timeout: AI_TIMEOUT_MS })
             .generateContent(parts);
+          // Read before text(): a blocked answer throws there, but was still billed.
+          usage = result.response.usageMetadata;
           text = result.response.text();
         } catch (err: unknown) {
+          this.track(call, 'error', usage);
           this.metrics.aiCall(request.feature, 'error');
           this.logger.error(
             { err, feature: request.feature },
@@ -168,10 +218,12 @@ export class GeminiProvider extends AiProvider {
 
         try {
           const json = extractJsonObject(text);
+          this.track(call, 'ok', usage);
           this.metrics.aiCall(request.feature, 'ok');
           return json;
         } catch (err: unknown) {
           if (err instanceof AppError) {
+            this.track(call, 'invalid_response', usage);
             this.metrics.aiCall(request.feature, 'invalid_response');
             this.logger.warn(
               { feature: request.feature, responseLength: text.length },

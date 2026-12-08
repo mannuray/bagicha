@@ -51,4 +51,22 @@ describe('validateEnv', () => {
       validateEnv({ ...base, WEATHER_PROVIDERS: 'open-meteo,acme' }),
     ).toThrow(/weather provider/);
   });
+  it('accepts Gemini prices as numbers', () => {
+    expect(
+      validateEnv({
+        ...base,
+        GEMINI_PRICE_INPUT_PER_M: '0.30',
+        GEMINI_PRICE_OUTPUT_PER_M: '2.5',
+      }),
+    ).toMatchObject({ GEMINI_PRICE_INPUT_PER_M: '0.30' });
+  });
+
+  it('rejects a Gemini price that is not a number', () => {
+    expect(() =>
+      validateEnv({ ...base, GEMINI_PRICE_OUTPUT_PER_M: 'two' }),
+    ).toThrow(/GEMINI_PRICE_OUTPUT_PER_M/);
+    expect(() =>
+      validateEnv({ ...base, GEMINI_PRICE_INPUT_PER_M: '-1' }),
+    ).toThrow(/GEMINI_PRICE_INPUT_PER_M/);
+  });
 });

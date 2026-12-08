@@ -5,6 +5,7 @@ import { EntryScreen } from '../screens/plants/EntryScreen';
 import { GrowingScreen } from '../screens/plants/GrowingScreen';
 import { ReferenceScreen } from '../screens/plants/ReferenceScreen';
 import { RegionScreen } from '../screens/plants/RegionScreen';
+import { OperationsScreen } from '../screens/OperationsScreen';
 import { DashboardScreen } from '../screens/DashboardScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { UserDetailScreen } from '../screens/UserDetailScreen';
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route index element={<DashboardScreen />} />
         <Route path="users" element={<UsersScreen />} />
         <Route path="users/:userId" element={<UserDetailScreen />} />
+        <Route path="operations" element={<OperationsScreen />} />
         <Route path="audit" element={<AuditScreen />} />
         <Route path="plants" element={<CatalogueScreen />} />
         <Route path="plants/growing" element={<GrowingScreen />} />

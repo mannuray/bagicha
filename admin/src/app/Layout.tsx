@@ -7,6 +7,7 @@ const SECTIONS = [
   { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
   { to: '/users', label: 'Gardeners', icon: 'group', end: false },
   { to: '/plants', label: 'Plants', icon: 'potted_plant', end: false },
+  { to: '/operations', label: 'Operations', icon: 'monitoring', end: false },
   { to: '/audit', label: 'Audit log', icon: 'history', end: false },
 ];
 
