@@ -2,14 +2,16 @@ import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
 import { UpstreamError } from '../../common/errors';
 import { Metrics } from '../../common/observability';
+import type { AiCallEntry } from './ai-call-log';
 import { GeminiClientFactory, GeminiProvider } from './gemini.provider';
 
 function build(
   env: Record<string, string | undefined>,
   responseText = '{"ok":true}',
+  usageMetadata?: object,
 ) {
   const generateContent = jest.fn(() =>
-    Promise.resolve({ response: { text: () => responseText } }),
+    Promise.resolve({ response: { text: () => responseText, usageMetadata } }),
   );
   const getGenerativeModel = jest.fn(() => ({ generateContent }));
   const factory: GeminiClientFactory = jest.fn(
@@ -18,13 +20,30 @@ function build(
   const metrics = { aiCall: jest.fn() };
   const config = { get: (k: string) => env[k] } as unknown as ConfigService;
   const logger = { warn: jest.fn(), error: jest.fn() } as unknown as PinoLogger;
+  const log = fakeLog();
   const provider = new GeminiProvider(
     config,
     metrics as unknown as Metrics,
     factory,
     logger,
+    log,
   );
-  return { provider, factory, generateContent, getGenerativeModel, metrics };
+  return {
+    provider,
+    factory,
+    generateContent,
+    getGenerativeModel,
+    metrics,
+    log,
+    logger,
+  };
+}
+
+function fakeLog() {
+  return {
+    record: jest.fn((_entry: AiCallEntry) => Promise.resolve()),
+    deleteBefore: jest.fn(() => Promise.resolve(0)),
+  };
 }
 
 describe('GeminiProvider', () => {
@@ -144,13 +163,15 @@ describe('GeminiProvider.chat', () => {
       warn: jest.fn(),
       error: jest.fn(),
     } as unknown as PinoLogger;
+    const log = fakeLog();
     const provider = new GeminiProvider(
       config,
       metrics as unknown as Metrics,
       factory,
       logger,
+      log,
     );
-    return { provider, generateContent, getGenerativeModel, metrics };
+    return { provider, generateContent, getGenerativeModel, metrics, log };
   }
 
   const request = {
@@ -275,6 +296,19 @@ describe('GeminiProvider.chat', () => {
     ]);
   });
 
+  it('records each request of a chat reply', async () => {
+    const call = { name: 'propose_reminder', args: { title: 'Check' } };
+    const { provider, log } = chatBuild([
+      { text: '', calls: [call] },
+      { text: 'I added a card for that.' },
+    ]);
+    await provider.chat(request);
+    await new Promise((r) => setImmediate(r));
+    expect(log.record).toHaveBeenCalledTimes(2);
+    for (const [entry] of log.record.mock.calls)
+      expect(entry).toMatchObject({ feature: 'plant_chat', outcome: 'ok' });
+  });
+
   it('replays the model’s own tool-call turn, keeping its thought signature (Gemini 3 needs it)', async () => {
     const call = { name: 'propose_reminder', args: { title: 'Check' } };
     const modelTurn = {
@@ -296,5 +330,84 @@ describe('GeminiProvider.chat', () => {
       reason: 'AI_PROVIDER_ERROR',
     });
     expect(metrics.aiCall).toHaveBeenCalledWith('plant_chat', 'error');
+  });
+});
+
+describe('GeminiProvider call records', () => {
+  const env = { GEMINI_API_KEY: 'k', GEMINI_MODEL: 'gemini-test' };
+  const flush = () => new Promise((r) => setImmediate(r));
+
+  it('records an answered call with its tokens', async () => {
+    const { provider, log } = build(env, '{"ok":true}', {
+      promptTokenCount: 120,
+      candidatesTokenCount: 30,
+      thoughtsTokenCount: 50,
+    });
+    await provider.generateJson({ feature: 'diagnose', prompt: 'p' });
+    await flush();
+    expect(log.record).toHaveBeenCalledWith({
+      feature: 'diagnose',
+      model: 'gemini-test',
+      input_tokens: 120,
+      output_tokens: 30,
+      thinking_tokens: 50,
+      outcome: 'ok',
+      duration_ms: expect.any(Number),
+    });
+  });
+
+  it('records a failed call with no tokens', async () => {
+    const { provider, log, generateContent } = build(env);
+    generateContent.mockImplementationOnce(() =>
+      Promise.reject(new Error('boom')),
+    );
+    await expect(
+      provider.generateJson({ feature: 'identify', prompt: 'p' }),
+    ).rejects.toMatchObject({ reason: 'AI_PROVIDER_ERROR' });
+    await flush();
+    expect(log.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        feature: 'identify',
+        outcome: 'error',
+        input_tokens: 0,
+        output_tokens: 0,
+        thinking_tokens: 0,
+      }),
+    );
+  });
+
+  it('records an unusable answer as invalid_response', async () => {
+    const { provider, log } = build(env, 'not json');
+    await expect(
+      provider.generateJson({ feature: 'ask_ai', prompt: 'p' }),
+    ).rejects.toBeDefined();
+    await flush();
+    expect(log.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        feature: 'ask_ai',
+        outcome: 'invalid_response',
+      }),
+    );
+  });
+
+  it('still answers when recording fails', async () => {
+    const { provider, log, logger } = build(env);
+    log.record.mockImplementationOnce(() =>
+      Promise.reject(new Error('db down')),
+    );
+    await expect(
+      provider.generateJson({ feature: 'diagnose', prompt: 'p' }),
+    ).resolves.toEqual({ ok: true });
+    await flush();
+    expect(logger.warn).toHaveBeenCalled();
+  });
+
+  it('records nothing when AI is not configured', async () => {
+    const { provider, log } = build({ GEMINI_MODEL: 'm' });
+    await expect(
+      provider.generateJson({ feature: 'diagnose', prompt: 'p' }),
+    ).rejects.toBeDefined();
+    await flush();
+    expect(log.record).not.toHaveBeenCalled();
   });
 });

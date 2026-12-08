@@ -11,3 +11,5 @@ export type {
 } from './ai-provider';
 export { toAskAiAnswer, toIdentification } from './ai-answers';
 export type { AskAiAnswer, Identification } from './ai-answers';
+export { AiCallLog } from './ai-call-log';
+export type { AiCallEntry } from './ai-call-log';

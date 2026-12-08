@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { AiCallLog, PrismaAiCallLog } from './ai-call-log';
 import { AiProvider } from './ai-provider';
 import { FakeAiProvider } from './fake-ai.provider';
 import {
@@ -15,6 +16,7 @@ const geminiClientFactory: GeminiClientFactory = (apiKey) =>
 @Module({
   providers: [
     { provide: GEMINI_CLIENT_FACTORY, useValue: geminiClientFactory },
+    { provide: AiCallLog, useClass: PrismaAiCallLog },
     GeminiProvider,
     FakeAiProvider,
     {
