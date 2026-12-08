@@ -103,7 +103,10 @@ export class GeminiProvider extends AiProvider {
       'ai.chat',
       { feature: request.feature, model },
       async () => {
+        // The request in flight: recorded once, as ok when its reply reads, else as error.
         let call = { feature: request.feature, model, startedAt: Date.now() };
+        let usage: UsageMetadata | undefined;
+        let pending = true;
         try {
           const generative = this.createClient(apiKey).getGenerativeModel(
             {
@@ -121,7 +124,7 @@ export class GeminiProvider extends AiProvider {
           const contents = request.turns.map(toContent);
           const first = (await generative.generateContent({ contents }))
             .response;
-          this.track(call, 'ok', first.usageMetadata);
+          usage = first.usageMetadata;
           const toolCalls: AiToolCall[] = (first.functionCalls() ?? []).map(
             (c) => ({
               name: c.name,
@@ -129,6 +132,8 @@ export class GeminiProvider extends AiProvider {
             }),
           );
           let text = first.text();
+          this.track(call, 'ok', usage);
+          pending = false;
           if (!text.trim() && toolCalls.length > 0) {
             const followUp: Content[] = [
               ...contents,
@@ -146,19 +151,23 @@ export class GeminiProvider extends AiProvider {
               },
             ];
             call = { ...call, startedAt: Date.now() };
+            usage = undefined;
+            pending = true;
             const second = (
               await generative.generateContent(
                 { contents: followUp },
                 { timeout: CHAT_FOLLOW_UP_TIMEOUT_MS },
               )
             ).response;
-            this.track(call, 'ok', second.usageMetadata);
+            usage = second.usageMetadata;
             text = second.text();
+            this.track(call, 'ok', usage);
+            pending = false;
           }
           this.metrics.aiCall(request.feature, 'ok');
           return { text: text.trim(), toolCalls };
         } catch (err: unknown) {
-          this.track(call, 'error');
+          if (pending) this.track(call, 'error', usage);
           this.metrics.aiCall(request.feature, 'error');
           this.logger.error(
             { err, feature: request.feature },
@@ -191,10 +200,11 @@ export class GeminiProvider extends AiProvider {
           const result = await this.createClient(apiKey)
             .getGenerativeModel({ model }, { timeout: AI_TIMEOUT_MS })
             .generateContent(parts);
-          text = result.response.text();
+          // Read before text(): a blocked answer throws there, but was still billed.
           usage = result.response.usageMetadata;
+          text = result.response.text();
         } catch (err: unknown) {
-          this.track(call, 'error');
+          this.track(call, 'error', usage);
           this.metrics.aiCall(request.feature, 'error');
           this.logger.error(
             { err, feature: request.feature },

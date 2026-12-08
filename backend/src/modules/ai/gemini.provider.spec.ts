@@ -7,11 +7,15 @@ import { GeminiClientFactory, GeminiProvider } from './gemini.provider';
 
 function build(
   env: Record<string, string | undefined>,
-  responseText = '{"ok":true}',
+  responseText: string | Error = '{"ok":true}',
   usageMetadata?: object,
 ) {
+  const text = () => {
+    if (responseText instanceof Error) throw responseText;
+    return responseText;
+  };
   const generateContent = jest.fn(() =>
-    Promise.resolve({ response: { text: () => responseText, usageMetadata } }),
+    Promise.resolve({ response: { text, usageMetadata } }),
   );
   const getGenerativeModel = jest.fn(() => ({ generateContent }));
   const factory: GeminiClientFactory = jest.fn(
@@ -139,6 +143,9 @@ describe('GeminiProvider.chat', () => {
     text: string;
     calls?: { name: string; args: object }[];
     content?: object;
+    /** Gemini blocked the reply: reading it throws, as the SDK does. */
+    blocked?: boolean;
+    usage?: object;
   };
 
   function chatBuild(replies: Reply[] | Error) {
@@ -147,8 +154,15 @@ describe('GeminiProvider.chat', () => {
       const next = replies.shift() ?? { text: '' };
       return Promise.resolve({
         response: {
-          text: () => next.text,
-          functionCalls: () => next.calls,
+          usageMetadata: next.usage,
+          text: () => {
+            if (next.blocked) throw new Error('Response was blocked');
+            return next.text;
+          },
+          functionCalls: () => {
+            if (next.blocked) throw new Error('Response was blocked');
+            return next.calls;
+          },
           candidates: next.content ? [{ content: next.content }] : undefined,
         },
       });
@@ -296,6 +310,22 @@ describe('GeminiProvider.chat', () => {
     ]);
   });
 
+  it('records a blocked chat reply once, as an error with its tokens', async () => {
+    const { provider, log } = chatBuild([
+      {
+        text: '',
+        blocked: true,
+        usage: { promptTokenCount: 40, candidatesTokenCount: 0 },
+      },
+    ]);
+    await expect(provider.chat(request)).rejects.toThrow(UpstreamError);
+    await new Promise((r) => setImmediate(r));
+    expect(log.record).toHaveBeenCalledTimes(1);
+    expect(log.record).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: 'error', input_tokens: 40 }),
+    );
+  });
+
   it('records each request of a chat reply', async () => {
     const call = { name: 'propose_reminder', args: { title: 'Check' } };
     const { provider, log } = chatBuild([
@@ -409,5 +439,19 @@ describe('GeminiProvider call records', () => {
     ).rejects.toBeDefined();
     await flush();
     expect(log.record).not.toHaveBeenCalled();
+  });
+  it('keeps the tokens of a blocked answer', async () => {
+    const { provider, log } = build(env, new Error('Response was blocked'), {
+      promptTokenCount: 90,
+      candidatesTokenCount: 0,
+    });
+    await expect(
+      provider.generateJson({ feature: 'diagnose', prompt: 'p' }),
+    ).rejects.toThrow(UpstreamError);
+    await flush();
+    expect(log.record).toHaveBeenCalledTimes(1);
+    expect(log.record).toHaveBeenCalledWith(
+      expect.objectContaining({ outcome: 'error', input_tokens: 90 }),
+    );
   });
 });
