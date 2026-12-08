@@ -7,7 +7,7 @@ import { messageFor } from '../lib/messages';
 import { queryKeys } from '../lib/queries';
 import { adminUserRowSchema, type AdminUserRow } from '../lib/schemas';
 import { useDebounced } from '../lib/use-debounced';
-import { ErrorState, Loading, Pager, TextField } from '../ui';
+import { ErrorState, Loading, Pager, TextField, ViewLink } from '../ui';
 
 const COLUMNS = ['Name', 'Email', 'District', 'Joined', 'Last seen', 'Plant chat'];
 
@@ -24,6 +24,9 @@ function Row({ user, now }: { user: AdminUserRow; now: Date }) {
       <td className="px-3 py-3 whitespace-nowrap">{formatDate(user.created_at)}</td>
       <td className="px-3 py-3 whitespace-nowrap">{formatAgo(user.last_seen_at, now)}</td>
       <td className="px-3 py-3 whitespace-nowrap">{user.plant_chat ? 'Chat on' : 'Chat off'}</td>
+      <td className="px-3 py-3 text-right">
+        <ViewLink to={`/users/${user.id}`} name={user.name ?? 'No name'} />
+      </td>
     </tr>
   );
 }
@@ -64,6 +67,9 @@ export function UsersScreen() {
                       {c}
                     </th>
                   ))}
+                  <th scope="col" className="px-3 py-3">
+                    <span className="sr-only">Open</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

@@ -8,3 +8,4 @@ export { TextField } from './TextField';
 export { SelectField } from './SelectField';
 export { StatusBadge } from './StatusBadge';
 export { MonthStrip } from './MonthStrip';
+export { ViewLink } from './ViewLink';

@@ -52,18 +52,10 @@ describe('plant catalogue', () => {
     expect(calls[0]!.kind).toBe('crops');
   });
 
-  it('opens an entry from anywhere on its row', async () => {
+  it('opens an entry with the View button on its row', async () => {
     catalogueReturns([TOMATO]);
-    const opened: string[] = [];
-    server.use(
-      http.get(`${API}/admin/catalogue/:kind/:key`, ({ params }) => {
-        opened.push(`${params.kind}/${params.key}`);
-        return ok({ key: 'tomato', kind: 'crops', status: 'APPROVED', readable: false, problems: [] });
-      }),
-    );
     renderApp('/plants');
-    await userEvent.click(await screen.findByText('Solanaceae'));
-    await waitFor(() => expect(opened).toEqual(['crops/tomato']));
+    expect(await screen.findByRole('link', { name: 'View Tomato' })).toHaveAttribute('href', '/plants/crops/tomato');
   });
 
   it('has a tab for every kind and opens one from page 1', async () => {

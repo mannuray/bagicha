@@ -73,4 +73,10 @@ describe('gardeners list', () => {
     renderApp('/users');
     expect(await screen.findByRole('link', { name: 'Mali Ram' })).toHaveAttribute('href', `/users/${ROW.id}`);
   });
+
+  it('opens a gardener with the View button on their row', async () => {
+    listReturns([ROW]);
+    renderApp('/users');
+    expect(await screen.findByRole('link', { name: 'View Mali Ram' })).toHaveAttribute('href', `/users/${ROW.id}`);
+  });
 });

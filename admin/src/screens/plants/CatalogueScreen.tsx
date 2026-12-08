@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useApi } from '../../lib/api-client';
 import { catalogueRowSchema, catalogueSummarySchema, type CatalogueRow } from '../../lib/catalogue-schemas';
 import { messageFor } from '../../lib/messages';
 import { queryKeys } from '../../lib/queries';
 import { useDebounced } from '../../lib/use-debounced';
-import { ErrorState, Loading, Pager, SelectField, StatusBadge, TextField, cx } from '../../ui';
+import { ErrorState, Loading, Pager, SelectField, StatusBadge, TextField, ViewLink, cx } from '../../ui';
 import { JOURNEY_WORDS, KINDS, kindFrom, type CatalogueKind } from './kinds';
 import { PlantsTabs } from './PlantsTabs';
 
@@ -34,12 +34,10 @@ function Summary() {
   );
 }
 
-/** The whole row opens the entry; the name stays a real link for the keyboard. */
 function Row({ kind, row }: { kind: CatalogueKind; row: CatalogueRow }) {
-  const navigate = useNavigate();
   const to = `/plants/${kind}/${encodeURIComponent(row.key)}`;
   return (
-    <tr onClick={() => navigate(to)} className="cursor-pointer border-t border-outline-variant/40 hover:bg-surface-container-low">
+    <tr className="border-t border-outline-variant/40">
       <td className="px-3 py-3">
         <Link to={to} className="font-bold text-primary underline-offset-2 hover:underline">
           {row.name}
@@ -50,6 +48,9 @@ function Row({ kind, row }: { kind: CatalogueKind; row: CatalogueRow }) {
       <td className="px-3 py-3">{row.journey ? JOURNEY_WORDS[row.journey] : '—'}</td>
       <td className="px-3 py-3">
         <StatusBadge status={row.status} />
+      </td>
+      <td className="px-3 py-3 text-right">
+        <ViewLink to={to} name={row.name} />
       </td>
     </tr>
   );
@@ -95,6 +96,9 @@ function CatalogueList({ kind }: { kind: CatalogueKind }) {
                       {c}
                     </th>
                   ))}
+                  <th scope="col" className="px-3 py-3">
+                    <span className="sr-only">Open</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
